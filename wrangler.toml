@@ -1,0 +1,14 @@
+name = "reminder-push-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+VAPID_SUBJECT = "mailto:your-email@example.com"
+
+[[durable_objects.bindings]]
+name = "REMINDER_DO"
+class_name = "ReminderDO"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["ReminderDO"]

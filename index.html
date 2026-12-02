@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>浏览器到点提醒</title>
+</head>
+<body>
+  <h1>到点提醒管理</h1>
+
+  <section>
+    <button id="btn-subscribe">1. 确认订阅浏览器通知</button>
+    <span id="sub-status">未订阅</span>
+  </section>
+
+  <section>
+    <h2 id="form-title">新建提醒</h2>
+    <form id="reminder-form">
+      <input type="hidden" id="editing-id" />
+      <label>
+        提醒时间：
+        <input type="datetime-local" id="remind-at" required />
+      </label>
+      <br />
+      <label>
+        提醒内容：
+        <input type="text" id="remind-content" required placeholder="输入提醒事项" />
+      </label>
+      <br />
+      <button type="submit" id="btn-submit">保存提醒</button>
+      <button type="button" id="btn-cancel-edit" style="display:none;">取消编辑</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>已添加的提醒</h2>
+    <button id="btn-refresh">刷新列表</button>
+    <ul id="reminder-list"></ul>
+  </section>
+
+  <script type="module">
+    const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+    let currentSubscription = null;
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function ensureSubscription() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('当前浏览器不支持 Service Worker 或 PushManager');
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        throw new Error('未授予通知权限');
+      }
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      const existing = await registration.pushManager.getSubscription();
+      const sub =
+        existing ||
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        }));
+      currentSubscription = sub.toJSON();
+      document.getElementById('sub-status').textContent = '已订阅';
+      return currentSubscription;
+    }
+
+    async function loadReminders() {
+      const res = await fetch('/api/reminders');
+      const data = await res.json();
+      const listEl = document.getElementById('reminder-list');
+      listEl.innerHTML = '';
+
+      const items = data.items || [];
+      for (const item of items) {
+        const li = document.createElement('li');
+        const dt = new Date(item.remindAt).toLocaleString();
+        const subNote = item.subscriptionExpired ? ' [订阅已失效/清理]' : '';
+        li.textContent = `[${dt}] ${item.content} (状态: ${item.status}${subNote}) `;
+
+        const editBtn = document.createElement('button');
+        editBtn.textContent = '修改';
+        editBtn.addEventListener('click', () => startEdit(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '删除';
+        delBtn.addEventListener('click', () => deleteReminder(item.id));
+
+        li.appendChild(editBtn);
+        li.appendChild(delBtn);
+        listEl.appendChild(li);
+      }
+    }
+
+    async function deleteReminder(id) {
+      const res = await fetch(`/api/reminders/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const result = await res.json();
+      if (!res.ok || !result.ok) {
+        alert(result.error || '删除失败');
+        return;
+      }
+      if (document.getElementById('editing-id').value === id) {
+        resetForm();
+      }
+      await loadReminders();
+    }
+
+    function startEdit(item) {
+      document.getElementById('editing-id').value = item.id;
+      document.getElementById('form-title').textContent = '修改提醒';
+      const localDate = new Date(item.remindAt - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+      document.getElementById('remind-at').value = localDate;
+      document.getElementById('remind-content').value = item.content;
+      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+    }
+
+    function resetForm() {
+      document.getElementById('editing-id').value = '';
+      document.getElementById('form-title').textContent = '新建提醒';
+      document.getElementById('reminder-form').reset();
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+    }
+
+    document.getElementById('btn-subscribe').addEventListener('click', async () => {
+      try {
+        await ensureSubscription();
+      } catch (e) {
+        alert(e.message);
+      }
+    });
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+    document.getElementById('btn-refresh').addEventListener('click', loadReminders);
+
+    document.getElementById('reminder-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sub = currentSubscription || (await ensureSubscription());
+      const id = document.getElementById('editing-id').value.trim();
+      const remindAt = new Date(document.getElementById('remind-at').value).getTime();
+      const content = document.getElementById('remind-content').value.trim();
+
+      if (!Number.isFinite(remindAt) || !content) {
+        alert('请填写合法的时间和提醒内容');
+        return;
+      }
+
+      const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
+      const method = id ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: id || undefined,
+          remindAt,
+          content,
+          subscription: sub,
+        }),
+      });
+
+      const result = await res.json();
+      if (!res.ok || !result.ok) {
+        alert(result.error || '保存失败');
+        return;
+      }
+
+      resetForm();
+      await loadReminders();
+    });
+
+    loadReminders().catch(() => {});
+  </script>
+</body>
+</html>
