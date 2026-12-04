@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
-  buildPushHTTPRequest,
+  buildPushPayload,
   type PushSubscription,
   type VapidKeys,
 } from '@block65/webcrypto-web-push';
@@ -225,26 +225,19 @@ export class ReminderDO extends DurableObject<Env> {
       if (!sub?.endpoint) continue;
 
       try {
-        const payload = JSON.stringify({
-          title: '到点提醒',
-          body: item.content,
-          remindAt: item.remindAt,
-        });
+        const message: PushMessage = {
+          data: JSON.stringify({
+            title: '到点提醒',
+            body: item.content,
+            remindAt: item.remindAt,
+          }),
+          options: {
+            ttl: 3600,
+          },
+        };
 
-        const pushReq = await buildPushHTTPRequest({
-          privateKey: vapid.privateKey,
-          publicKey: vapid.publicKey,
-          subject: vapid.subject,
-          subscription: sub,
-          data: payload,
-          ttl: 3600,
-        });
-
-        const res = await fetch(pushReq.endpoint, {
-          method: pushReq.method,
-          headers: pushReq.headers,
-          body: pushReq.body,
-        });
+        const pushInit = await buildPushPayload(message, sub, vapid);
+        const res = await fetch(sub.endpoint, pushInit);
 
         // 404 或 410 代表浏览器 Push 订阅已过期/失效，执行清理
         if (res.status === 404 || res.status === 410) {
