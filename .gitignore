@@ -40,3 +40,6 @@ report.html
 public/vscode
 apps/TypeWordsMiniApp
 *.tsbuildinfo
+
+# Wrangler 本地开发专用的密钥文件
+.dev.vars
