@@ -77,3 +77,82 @@ WORKER_AUTH_TOKEN=your-secret-api-token
    npm run dev
    ```
 3. **创建提醒**：浏览器打开 Vite 地址，点击“确认订阅浏览器通知”，填写时间与内容保存后即可关闭 Vite 开发服务（保持浏览器运行，到点由 Cloudflare Durable Object 触发推送）。
+
+
+
+
+
+用环境变量替代 `wrangler login` 的核心变量是 **`CLOUDFLARE_API_TOKEN`**（通常还可配合 **`CLOUDFLARE_ACCOUNT_ID`** 指定目标账号，避免多账号歧义）。设置好后，后续执行 `npx wrangler secret put ...` 即可直接使用该 API Token 完成认证并写入 Worker Secret。
+
+---
+
+### 1. 设置认证环境变量（代替 `wrangler login`）
+
+在 Cloudflare 控制台创建具有 Workers 脚本与配置读写权限的 **API Token** 后，按你的终端环境设置环境变量：
+
+* **Bash / Zsh / Git Bash（Linux / macOS / Windows Git Bash）**
+```bash
+export CLOUDFLARE_API_TOKEN="你的_Cloudflare_API_Token"
+export CLOUDFLARE_ACCOUNT_ID="你的_Account_ID"
+
+```
+
+
+* **Windows PowerShell**
+```powershell
+$env:CLOUDFLARE_API_TOKEN="你的_Cloudflare_API_Token"
+$env:CLOUDFLARE_ACCOUNT_ID="你的_Account_ID"
+
+```
+
+
+* **单条命令临时注入（CI/脚本中常用）**
+```bash
+CLOUDFLARE_API_TOKEN="你的_Cloudflare_API_Token" npx wrangler whoami
+
+```
+
+
+
+> 说明：Wrangler 在解析认证方式时，`CLOUDFLARE_API_TOKEN` 优先于本地 `wrangler login` 保存的 OAuth 凭据。可以先用 `npx wrangler whoami` 验证当前是否已命中环境变量 Token。
+
+---
+
+### 2. 使用 `wrangler secret put` 写入 Worker Secret
+
+在已设置 `CLOUDFLARE_API_TOKEN` 的同一终端会话中，直接运行 `secret put`：
+
+* **交互式输入（终端为交互式 TTY 时）**
+```bash
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put WORKER_AUTH_TOKEN
+
+```
+
+
+按提示粘贴 Secret 值并回车即可。
+* **非交互式 / 管道传入（适合脚本、CI 或无 TTY 环境）**
+```bash
+printf '%s' "$VAPID_PRIVATE_KEY" | npx wrangler secret put VAPID_PRIVATE_KEY
+printf '%s' "$VAPID_PUBLIC_KEY" | npx wrangler secret put VAPID_PUBLIC_KEY
+printf '%s' "$WORKER_AUTH_TOKEN" | npx wrangler secret put WORKER_AUTH_TOKEN
+
+```
+
+
+注意非交互模式下需确保标准输入有非空内容传入，避免误上传空值。
+* **指定环境（如 `--env production`）**
+```bash
+printf '%s' "$WORKER_AUTH_TOKEN" | npx wrangler secret put WORKER_AUTH_TOKEN --env production
+
+```
+
+
+
+---
+
+### 3. 常见注意点
+
+* **两个 Token 别混淆**：`CLOUDFLARE_API_TOKEN` 是 **Wrangler CLI 用来操作 Cloudflare 账号/Worker 的认证令牌**；而你业务里通过 `wrangler secret put WORKER_AUTH_TOKEN` 写入的，是 **你自己 Worker 接口用来校验请求头的业务密钥**。
+* **Secret 与部署关系**：`wrangler secret put` 会直接创建新的 Worker 版本并立即生效；且 Secret 值在 CLI 和控制台创建后均不会以明文回显。
