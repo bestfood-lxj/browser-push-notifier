@@ -1,6 +1,7 @@
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ReminderDO } from '../src/index';
 
-// Mock storage
+// cloudflare/vitest-plugin 提供的 mock DurableObject storage
 class MockStorage {
   private store = new Map<string, any>();
   private alarmTime: number | null = null;
@@ -29,7 +30,6 @@ class MockStorage {
   }
 }
 
-// Mock context and env
 function createDO() {
   const storage = new MockStorage();
   const env = {
@@ -42,11 +42,16 @@ function createDO() {
   return new ReminderDO(ctx, env);
 }
 
-describe('ReminderDO DurableObject', () => {
-  it('should create and list reminders', async () => {
-    const doInstance = createDO();
-    const sub = { endpoint: 'https://push.example.com/1' };
+describe('ReminderDO DurableObject (vitest)', () => {
+  let doInstance: ReminderDO;
+  let sub: { endpoint: string };
 
+  beforeEach(() => {
+    doInstance = createDO();
+    sub = { endpoint: 'https://push.example.com/1' };
+  });
+
+  it('should create and list reminders', async () => {
     // Create reminder
     const req = new Request('http://localhost/api/reminders', {
       method: 'POST',
@@ -71,9 +76,6 @@ describe('ReminderDO DurableObject', () => {
   });
 
   it('should update and delete reminders', async () => {
-    const doInstance = createDO();
-    const sub = { endpoint: 'https://push.example.com/2' };
-
     // Create
     const createReq = new Request('http://localhost/api/reminders', {
       method: 'POST',
