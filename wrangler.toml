@@ -11,4 +11,4 @@ class_name = "ReminderDO"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["ReminderDO"]
+new_sqlite_classes  = ["ReminderDO"]
