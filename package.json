@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test:unit": "jest tests/reminderDO.test.ts",
-    "test:api": "jest tests/api.test.ts",
+    "test:unit": "vitest run tests/reminderDO.test.ts",
+    "test:api": "vitest run tests/api.test.ts",
     "test:e2e": "playwright test",
     "dev": "vite dev"
   },
@@ -13,10 +13,9 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@types/jest": "^30.0.0",
-    "jest": "^30.5.2",
-    "ts-jest": "^29.4.15",
-    "vite": "^8.4.0"
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^2.0.0"
