@@ -101,7 +101,7 @@ export class ReminderDO extends DurableObject<Env> {
   }
 
   // 清理指定失效 endpoint 的订阅对象，并标记关联记录状态
-  private async purgeExpiredSubscription(endpoint: string, triggerRecordId?: string): Promise<void> {
+  private async purgeExpiredSubscription(endpoint?: string, triggerRecordId?: string): Promise<void> {
     const all = await this.getAllReminders();
     for (const rec of all) {
       if (rec.subscription?.endpoint === endpoint) {
