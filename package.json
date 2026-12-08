@@ -7,6 +7,7 @@
     "test:unit": "vitest run tests/reminderDO.test.ts",
     "test:api": "vitest run tests/api.test.ts",
     "test:e2e": "playwright test",
+    "test:run": "wrangler deploy --dry-run",
     "dev": "vite dev"
   },
   "keywords": [],
