@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:unit": "jest tests/reminderDO.test.ts",
+    "test:api": "jest tests/api.test.ts",
+    "test:e2e": "playwright test",
+    "dev": "vite dev"
   },
   "keywords": [],
   "author": "",

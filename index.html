@@ -22,6 +22,11 @@
       </label>
       <br />
       <label>
+        提醒标题：
+        <input type="text" id="remind-title" required placeholder="输入提醒标题" />
+      </label>
+      <br />
+      <label>
         提醒内容：
         <input type="text" id="remind-content" required placeholder="输入提醒事项" />
       </label>
@@ -84,7 +89,7 @@
         const li = document.createElement('li');
         const dt = new Date(item.remindAt).toLocaleString();
         const subNote = item.subscriptionExpired ? ' [订阅已失效/清理]' : '';
-        li.textContent = `[${dt}] ${item.content} (状态: ${item.status}${subNote}) `;
+        li.textContent = `[${dt}] ${item.title ? item.title + ' - ' : ''}${item.content} (状态: ${item.status}${subNote}) `;
 
         const editBtn = document.createElement('button');
         editBtn.textContent = '修改';
@@ -122,6 +127,7 @@
         .toISOString()
         .slice(0, 16);
       document.getElementById('remind-at').value = localDate;
+      document.getElementById('remind-title').value = item.title || '';
       document.getElementById('remind-content').value = item.content;
       document.getElementById('btn-cancel-edit').style.display = 'inline-block';
     }
@@ -149,10 +155,11 @@
       const sub = currentSubscription || (await ensureSubscription());
       const id = document.getElementById('editing-id').value.trim();
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
+      const title = document.getElementById('remind-title').value.trim();
       const content = document.getElementById('remind-content').value.trim();
 
-      if (!Number.isFinite(remindAt) || !content) {
-        alert('请填写合法的时间和提醒内容');
+      if (!Number.isFinite(remindAt) || !title || !content) {
+        alert('请填写合法的时间、标题和提醒内容');
         return;
       }
 
@@ -165,6 +172,7 @@
         body: JSON.stringify({
           id: id || undefined,
           remindAt,
+          title,
           content,
           subscription: sub,
         }),

@@ -42,3 +42,5 @@ apps/TypeWordsMiniApp
 
 # Wrangler 本地开发专用的密钥文件
 .dev.vars
+
+graphify-out/
