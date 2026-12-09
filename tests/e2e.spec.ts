@@ -22,7 +22,7 @@ async function waitForLoad(page){
     if(texts === "loaded"){break;}
   }
 }
-test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ page }) => {
+test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ context, page }) => {
   await waitForApiReady();
   await page.goto('http://localhost:5173/');
 
@@ -31,6 +31,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.fill('#remind-title', '端到端测试');
   await page.fill('#remind-content', '提醒内容');
   await page.click('#btn-submit');
+  await context.grantPermissions(['notifications']);
   // 提交表单后截图
   await waitForLoad(page);
   await page.screenshot({ path: 'screenshots/after-add.png', fullPage: true });

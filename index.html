@@ -75,6 +75,7 @@
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
         }));
       currentSubscription = sub.toJSON();
+      console.log(currentSubscription)
       document.getElementById('sub-status').textContent = '已订阅';
       return currentSubscription;
     }
@@ -142,8 +143,9 @@
 
     document.getElementById('reminder-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      setStatus("submiting");
+      setStatus("subRequesting");
       const sub = currentSubscription || (await ensureSubscription());
+      setStatus("subscribed");
       const id = document.getElementById('editing-id').value.trim();
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
       const title = document.getElementById('remind-title').value.trim();
