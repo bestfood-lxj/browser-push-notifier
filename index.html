@@ -121,18 +121,6 @@
       await loadReminders();
     }
 
-    function startEdit(item) {
-      document.getElementById('editing-id').value = item.id;
-      document.getElementById('form-title').textContent = '修改提醒';
-      const localDate = new Date(item.remindAt - new Date().getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-      document.getElementById('remind-at').value = localDate;
-      document.getElementById('remind-title').value = item.title || '';
-      document.getElementById('remind-content').value = item.content;
-      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
-    }
-
     document.getElementById('btn-subscribe').addEventListener('click', async () => {
       try {
         await ensureSubscription();
