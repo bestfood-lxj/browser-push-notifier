@@ -80,7 +80,7 @@
     }
     function setStatus(status){
       const loadStatus = document.getElementById('load-status');
-      loadStatus.setAttribute(status,'') ;
+      loadStatus.setAttribute('data-status',status) ;
       loadStatus.innerText=".."+status;
     }
     async function loadReminders() {
