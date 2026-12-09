@@ -16,8 +16,8 @@ async function waitForApiReady() {
 }
 async function waitForLoad(page){
   while (true){
-    const texts = await page.locator('[data-status="loaded"]').allTextContents();
-    console.log(texts)
+    const texts = await page.locator('[data-status]').allTextContents();
+    console.log(texts);
     if(texts === "loaded"){break;}
   }
 }
