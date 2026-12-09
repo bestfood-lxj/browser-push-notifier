@@ -133,13 +133,6 @@
       document.getElementById('btn-cancel-edit').style.display = 'inline-block';
     }
 
-    function resetForm() {
-      document.getElementById('editing-id').value = '';
-      document.getElementById('form-title').textContent = '新建提醒';
-      document.getElementById('reminder-form').reset();
-      document.getElementById('btn-cancel-edit').style.display = 'none';
-    }
-
     document.getElementById('btn-subscribe').addEventListener('click', async () => {
       try {
         await ensureSubscription();
