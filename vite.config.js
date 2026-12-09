@@ -59,6 +59,8 @@ function customServerPlugin(env) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  console.log("env.VITE_WORKER_URL.:")
+  console.log(env.VITE_WORKER_URL)
   return {
     plugins: [customServerPlugin(env)],
   };
