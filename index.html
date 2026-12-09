@@ -22,14 +22,14 @@
         <input type="datetime-local" id="remind-at" required />
       </label>
       <br />
-      <label>
+      <label  style="display: flex;padding-top: 10px;">
         提醒标题：
-        <input type="text" id="remind-title" required placeholder="输入提醒标题" />
+        
+        <textarea id="remind-title" required="" placeholder="输入提醒标题" style="flex-grow: 1;"></textarea>
       </label>
-      <br />
-      <label>
+      <label  style="display: flex;padding-top: 10px;">
         提醒内容：
-        <input type="text" id="remind-content" required placeholder="输入提醒事项" />
+        <textarea id="remind-content" required="" placeholder="输入提醒事项" style="flex-grow: 1;"></textarea>
       </label>
       <br />
       <button type="submit" id="btn-submit">保存提醒</button>

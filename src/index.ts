@@ -16,6 +16,7 @@ export interface Env {
 export interface ReminderRecord {
   id: string;
   remindAt: number;
+  title: string;
   content: string;
   subscription?: PushSubscription;
   subscriptionExpired?: boolean;
@@ -128,6 +129,7 @@ export class ReminderDO extends DurableObject<Env> {
     const body = (await request.json()) as {
       remindAt?: number;
       content?: string;
+      title?: string;
       subscription?: PushSubscription;
     };
 
@@ -140,6 +142,7 @@ export class ReminderDO extends DurableObject<Env> {
       id,
       remindAt: Number(body.remindAt),
       content: String(body.content),
+      title: String(body.title),
       subscription: body.subscription,
       subscriptionExpired: false,
       status: 'pending',
