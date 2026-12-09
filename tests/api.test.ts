@@ -1,33 +1,65 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import workerEntrypoint, {ReminderDO,} from '../src/index';
+import workerEntrypoint, { ReminderDO } from '../src/index';
 
 const subscription = { endpoint: 'https://push.example.com/1' };
 
 let env: any;
 let doInstance: any;
+
+// 更贴合 DurableObject 规范和 graphify 图谱的 ctx mock
+class MockStorage {
+  private store = new Map<string, any>();
+  private alarmTime: number | null = null;
+
+  async list<T>({ prefix }: { prefix: string }) {
+    const result = new Map<string, T>();
+    for (const [k, v] of this.store.entries()) {
+      if (k.startsWith(prefix)) result.set(k, v);
+    }
+    return result;
+  }
+  async put(key: string, value: any) {
+    this.store.set(key, value);
+  }
+  async get<T>(key: string) {
+    return this.store.get(key) as T | undefined;
+  }
+  async delete(key: string) {
+    this.store.delete(key);
+  }
+  async setAlarm(time: number) {
+    this.alarmTime = time;
+  }
+  async deleteAlarm() {
+    this.alarmTime = null;
+  }
+}
+
 beforeEach(() => {
-  // 创建 ReminderDO 实例
-   doInstance = new ReminderDO(
-     { storage: new Map() }, // mock ctx
-     {
-       VAPID_SUBJECT: 'mailto:test@example.com',
-       VAPID_PUBLIC_KEY: 'test',
-       VAPID_PRIVATE_KEY: 'test',
-     }
-   );
-   let env_example = {
+  // graphify 图谱显示 ReminderDO 依赖 ctx.storage，需 mock
+  const ctx = { storage: new MockStorage() };
+  doInstance = new ReminderDO(
+    ctx,
+    {
       VAPID_SUBJECT: 'mailto:test@example.com',
       VAPID_PUBLIC_KEY: 'test',
       VAPID_PRIVATE_KEY: 'test',
-      REMINDER_DO: {
-        idFromName: (name: string) => name,
-        get: (id: string) => ({
-          fetch: (req: Request) => doInstance.fetch(req),
-        }),
-      },
-   };
-  // @cloudflare/vitest-plugin 会自动注入 globalThis.env
-  env = {...globalThis.env,...env_example,} 
+    }
+  );
+  // REMINDER_DO mock，模拟 idFromName/get 逻辑
+  let env_example = {
+    VAPID_SUBJECT: 'mailto:test@example.com',
+    VAPID_PUBLIC_KEY: 'test',
+    VAPID_PRIVATE_KEY: 'test',
+    REMINDER_DO: {
+      idFromName: (name: string) => name,
+      get: (id: string) => ({
+        fetch: (req: Request) => doInstance.fetch(req),
+      }),
+    },
+  };
+  // 合并 cloudflare/vitest-plugin 注入的 env
+  env = { ...globalThis.env, ...env_example };
 });
 
 describe('API Integration (@cloudflare/vitest-plugin)', () => {
