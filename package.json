@@ -6,7 +6,7 @@
   "scripts": {
     "test:unit": "vitest run tests/reminderDO.test.ts",
     "test:api": "vitest run tests/api.test.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "VITE_WORKER_URL=http://localhost:8787 & pnpm dev --port 5173 & wrangler dev --port 8787 & playwright test",
     "test:run": "wrangler deploy --dry-run",
     "e2e:setup": "playwright install-deps && playwright install chromium",
     "dev": "vite dev"
