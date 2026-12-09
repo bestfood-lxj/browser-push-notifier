@@ -13,7 +13,8 @@ const WEB_URL = `http://localhost:${WEB_PORT}`;
 process.env.API_URL = API_URL;
 process.env.BASE_URL = WEB_URL;
 
-module.exports = defineConfig({
+
+export default  defineConfig({
   timeout: 30_000,
   retries: process.env.CI ? 2 : 0,
 
