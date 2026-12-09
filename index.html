@@ -148,12 +148,12 @@
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
       const title = document.getElementById('remind-title').value.trim();
       const content = document.getElementById('remind-content').value.trim();
-
+      setStatus("submiting2");
       if (!Number.isFinite(remindAt) || !title || !content) {
         showError('请填写合法的时间、标题和提醒内容');
         return;
       }
-
+      setStatus("submiting3");
       const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
       const method = id ? 'PUT' : 'POST';
       setStatus('saveing');

@@ -18,6 +18,7 @@ async function waitForLoad(page){
   while (true){
     const texts = await page.locator('[data-status]').allTextContents();
     console.log(texts);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     if(texts === "loaded"){break;}
   }
 }
