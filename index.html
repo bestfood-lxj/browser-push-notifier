@@ -38,7 +38,7 @@
   </section>
 
   <section>
-    <h2>已添加的提醒</h2>
+    <h2>已添加的提醒 <span id="load-status" style="font-size: .7em;"></span></h2>
     <button id="btn-refresh">刷新列表</button>
     <ul id="reminder-list"></ul>
   </section>
@@ -78,8 +78,13 @@
       document.getElementById('sub-status').textContent = '已订阅';
       return currentSubscription;
     }
-
+    function setStatus(status){
+      const loadStatus = document.getElementById('load-status');
+      loadStatus.setAttribute(status,'') ;
+      loadStatus.innerText=".."+status;
+    }
     async function loadReminders() {
+      setStatus('loading');
       const res = await fetch('/api/reminders');
       const data = await res.json();
       const listEl = document.getElementById('reminder-list');
@@ -104,9 +109,11 @@
         li.appendChild(delBtn);
         listEl.appendChild(li);
       }
+      setStatus('loaded');
     }
 
     async function deleteReminder(id) {
+      setStatus('deleting');
       const res = await fetch(`/api/reminders/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
@@ -118,6 +125,7 @@
       if (document.getElementById('editing-id').value === id) {
         resetForm();
       }
+      setStatus('deleted');
       await loadReminders();
     }
 
@@ -147,7 +155,7 @@
 
       const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
       const method = id ? 'PUT' : 'POST';
-
+      setStatus('saveing');
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -167,6 +175,7 @@
       }
 
       resetForm();
+      setStatus('saved');
       await loadReminders();
     });
 
