@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createDurableObjectNamespace, unstable_dev } from 'cloudflare/vitest-plugin';
+import { createDurableObjectNamespace, unstable_dev } from '@cloudflare/vitest-plugin';
 import workerEntrypoint from '../src/index';
 
 const subscription = { endpoint: 'https://push.example.com/1' };
