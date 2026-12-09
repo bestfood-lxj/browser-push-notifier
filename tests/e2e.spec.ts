@@ -25,11 +25,13 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.fill('#remind-content', '提醒内容');
   await page.click('#btn-submit');
   // 提交表单后截图
+  await expect(page.locator('[loaded]')).toBeVisible();
   await page.screenshot({ path: 'screenshots/after-add.png', fullPage: true });
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 点击刷新按钮，确保刷新后仍有该提醒
   await page.click('#btn-refresh');
+  await expect(page.locator('[loaded]')).toBeVisible();
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 编辑提醒
@@ -37,6 +39,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.fill('#remind-title', '已编辑');
   await page.click('#btn-submit');
   // 编辑后截图
+  await expect(page.locator('[loaded]')).toBeVisible();
   await page.screenshot({ path: 'screenshots/after-edit.png', fullPage: true });
   await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
@@ -47,6 +50,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   // 删除提醒
   await page.click('text=删除');
   // 删除后截图
+  await expect(page.locator('[loaded]')).toBeVisible();
   await page.screenshot({ path: 'screenshots/after-delete.png', fullPage: true });
   await expect(page.locator('#reminder-list')).not.toContainText('已编辑');
 
