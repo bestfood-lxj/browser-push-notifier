@@ -8,7 +8,7 @@
     "test:api": "vitest run tests/api.test.ts",
     "test:e2e": "playwright test",
     "test:run": "wrangler deploy --dry-run",
-    "e2e:setup": "sudo apt-get install -y chromium",
+    "e2e:setup": "playwright install-deps && playwright install chromium",
     "dev": "vite dev"
   },
   "keywords": [],
