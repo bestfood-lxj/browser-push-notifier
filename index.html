@@ -14,6 +14,7 @@
 
   <section>
     <h2 id="form-title">新建提醒</h2>
+    <div id="error-message" style="color:red;margin-bottom:8px;"></div>
     <form id="reminder-form">
       <input type="hidden" id="editing-id" />
       <label>
@@ -111,7 +112,7 @@
       });
       const result = await res.json();
       if (!res.ok || !result.ok) {
-        alert(result.error || '删除失败');
+        showError(result.error || '删除失败');
         return;
       }
       if (document.getElementById('editing-id').value === id) {
@@ -143,7 +144,7 @@
       try {
         await ensureSubscription();
       } catch (e) {
-        alert(e.message);
+        showError(e.message);
       }
     });
 
@@ -159,7 +160,7 @@
       const content = document.getElementById('remind-content').value.trim();
 
       if (!Number.isFinite(remindAt) || !title || !content) {
-        alert('请填写合法的时间、标题和提醒内容');
+        showError('请填写合法的时间、标题和提醒内容');
         return;
       }
 
@@ -180,7 +181,7 @@
 
       const result = await res.json();
       if (!res.ok || !result.ok) {
-        alert(result.error || '保存失败');
+        showError(result.error || '保存失败');
         return;
       }
 
@@ -189,6 +190,39 @@
     });
 
     loadReminders().catch(() => {});
+
+    function showError(msg) {
+      const el = document.getElementById('error-message');
+      if (el) {
+        el.textContent = msg || '';
+      }
+    }
+
+    function clearError() {
+      showError('');
+    }
+
+    // 清除错误信息的时机：表单重置、成功保存、开始编辑
+    function resetForm() {
+      document.getElementById('editing-id').value = '';
+      document.getElementById('form-title').textContent = '新建提醒';
+      document.getElementById('reminder-form').reset();
+      document.getElementById('btn-cancel-edit').style.display = 'none';
+      clearError();
+    }
+    // 在 startEdit 里也清除
+    function startEdit(item) {
+      document.getElementById('editing-id').value = item.id;
+      document.getElementById('form-title').textContent = '修改提醒';
+      const localDate = new Date(item.remindAt - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+      document.getElementById('remind-at').value = localDate;
+      document.getElementById('remind-title').value = item.title || '';
+      document.getElementById('remind-content').value = item.content;
+      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+      clearError();
+    }
   </script>
 </body>
 </html>
