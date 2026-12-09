@@ -1,5 +1,5 @@
-const { defineConfig, devices } = require('@playwright/test');
-const path = require('path');
+import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
 
 // 统一的端口和地址
 const API_PORT = 8787;
