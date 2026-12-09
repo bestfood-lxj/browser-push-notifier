@@ -62,25 +62,33 @@ beforeEach(() => {
   env = { ...globalThis.env, ...env_example };
 });
 
+// 公共的创建提醒请求函数
+async function createReminder(content = 'API测试') {
+  const remindAt = Date.now() + 60000;
+  const req = new Request('http://localhost/api/reminders', {
+    method: 'POST',
+    body: JSON.stringify({ remindAt, content, subscription }),
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const res = await workerEntrypoint.fetch(req, env);
+  const data = await res.json();
+  return { res, data };
+}
+
 describe('API Integration (@cloudflare/vitest-plugin)', () => {
   let reminderId: string;
 
   it('should create a reminder', async () => {
-    const remindAt = Date.now() + 60000;
-    const req = new Request('http://localhost/api/reminders', {
-      method: 'POST',
-      body: JSON.stringify({ remindAt, content: 'API测试', subscription }),
-      headers: { 'Content-Type': 'application/json' },
-    });
-    const res = await workerEntrypoint.fetch(req, env);
+    const { res, data } = await createReminder();
     expect(res.status).toBe(201);
-    const data = await res.json();
     expect(data.ok).toBe(true);
     expect(data.item.content).toBe('API测试');
     reminderId = data.item.id;
   });
 
   it('should list reminders', async () => {
+    // 保证有数据
+    await createReminder('list测试');
     const req = new Request('http://localhost/api/reminders', { method: 'GET' });
     const res = await workerEntrypoint.fetch(req, env);
     expect(res.status).toBe(200);
@@ -89,7 +97,10 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
   });
 
   it('should update a reminder', async () => {
-    const req = new Request(`http://localhost/api/reminders/${reminderId}`, {
+    // 先创建
+    const { data: createData } = await createReminder('update测试');
+    const id = createData.item.id;
+    const req = new Request(`http://localhost/api/reminders/${id}`, {
       method: 'PUT',
       body: JSON.stringify({ content: '更新', subscription }),
       headers: { 'Content-Type': 'application/json' },
@@ -102,11 +113,14 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
   });
 
   it('should delete a reminder', async () => {
-    const req = new Request(`http://localhost/api/reminders/${reminderId}`, { method: 'DELETE' });
+    // 先创建
+    const { data: createData } = await createReminder('delete测试');
+    const id = createData.item.id;
+    const req = new Request(`http://localhost/api/reminders/${id}`, { method: 'DELETE' });
     const res = await workerEntrypoint.fetch(req, env);
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.ok).toBe(true);
-    expect(data.deletedId).toBe(reminderId);
+    expect(data.deletedId).toBe(id);
   });
 });
