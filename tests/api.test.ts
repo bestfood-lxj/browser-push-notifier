@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import workerEntrypoint from '../src/index';
+import workerEntrypoint, {ReminderDO,} from '../src/index';
 
 const subscription = { endpoint: 'https://push.example.com/1' };
 
