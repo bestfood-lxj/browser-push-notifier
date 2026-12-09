@@ -35,6 +35,7 @@ report.html
 
 # Local env files
 .env.*
+!.env.e2e
 !.env.example
 public/vscode
 apps/TypeWordsMiniApp
