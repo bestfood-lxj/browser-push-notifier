@@ -4,10 +4,30 @@ import workerEntrypoint from '../src/index';
 const subscription = { endpoint: 'https://push.example.com/1' };
 
 let env: any;
-
+let doInstance: any;
 beforeEach(() => {
+  // 创建 ReminderDO 实例
+   doInstance = new ReminderDO(
+     { storage: new Map() }, // mock ctx
+     {
+       VAPID_SUBJECT: 'mailto:test@example.com',
+       VAPID_PUBLIC_KEY: 'test',
+       VAPID_PRIVATE_KEY: 'test',
+     }
+   );
+   let env_example = {
+      VAPID_SUBJECT: 'mailto:test@example.com',
+      VAPID_PUBLIC_KEY: 'test',
+      VAPID_PRIVATE_KEY: 'test',
+      REMINDER_DO: {
+        idFromName: (name: string) => name,
+        get: (id: string) => ({
+          fetch: (req: Request) => doInstance.fetch(req),
+        }),
+      },
+   };
   // @cloudflare/vitest-plugin 会自动注入 globalThis.env
-  env = globalThis.env || {};
+  env = {...globalThis.env,...env_example,} 
 });
 
 describe('API Integration (@cloudflare/vitest-plugin)', () => {
