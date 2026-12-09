@@ -1,6 +1,22 @@
 import { test, expect } from '@playwright/test';
 
+// 等待 API 服务启动，直到 http://localhost:8787 返回 404（即服务已启动但无此路由）
+async function waitForApiReady() {
+  const url = 'http://localhost:8787';
+  for (let i = 0; i < 30; i++) { // 最多等30秒
+    try {
+      const res = await fetch(url);
+      if (res.status === 404) return;
+    } catch (e) {
+      // 连接失败，继续等待
+    }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  throw new Error('API 服务未在 30 秒内启动');
+}
+
 test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ page }) => {
+  await waitForApiReady();
   await page.goto('http://localhost:5173/');
 
   // 添加提醒
