@@ -6,7 +6,7 @@
   "scripts": {
     "test:unit": "vitest run tests/reminderDO.test.ts",
     "test:api": "vitest run tests/api.test.ts",
-    "test:e2e": "set -e && echo 'pnpm exec vitest -- args or pnx wrangler init or pnpm dlx create-vite@latest' && VITE_WORKER_URL=http://localhost:8787 && pnpm exec vitest -- dev --port 5173 & pnx wrangler dev --port 8787 & playwright test tests/e2e.spec.ts",
+    "test:e2e": "set -e && echo 'pnpm exec vitest -- args or pnx wrangler init or pnpm dlx create-vite@latest' && VITE_WORKER_URL=http://localhost:8787 pnpm exec vite -- dev --port 5173 & pnx wrangler dev --port 8787 & playwright test tests/e2e.spec.ts",
     "test:run": "wrangler deploy --dry-run",
     "e2e:setup": "playwright install-deps && playwright install chromium",
     "dev": "vite dev"
