@@ -142,6 +142,7 @@
 
     document.getElementById('reminder-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      setStatus("submiting");
       const sub = currentSubscription || (await ensureSubscription());
       const id = document.getElementById('editing-id').value.trim();
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
