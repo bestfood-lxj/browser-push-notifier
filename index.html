@@ -80,7 +80,7 @@
       const sub =await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      };
+      });
       setStatus("getSubEd");
       currentSubscription = sub.toJSON();
       console.log(currentSubscription)
