@@ -182,6 +182,7 @@ export class ReminderDO extends DurableObject<Env> {
     const updated: ReminderRecord = {
       ...existing,
       remindAt: body.remindAt !== undefined ? Number(body.remindAt) : existing.remindAt,
+      title: body.title !== undefined ? String(body.title) : existing.title,
       content: body.content !== undefined ? String(body.content) : existing.content,
       subscription: nextSubscription,
       subscriptionExpired: false,
