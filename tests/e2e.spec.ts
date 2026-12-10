@@ -15,9 +15,7 @@ async function waitForApiReady() {
   throw new Error('API 服务未在 30 秒内启动');
 }
 
-// 自动授予通知权限，相当于"同意订阅"
 test.use({ permissions: ['notifications'] });
-// 没有chrome,改用mock
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     PushManager.prototype.subscribe = async function () {
@@ -30,6 +28,7 @@ test.beforeEach(async ({ page }) => {
     };
   });
 });
+
 test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ context, page }) => {
   await waitForApiReady();
   await page.goto('http://localhost:5173/');
@@ -49,11 +48,11 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 编辑提醒
-  await page.getByRole('button', { name: 'update', exact: true }).first().click();
+  // 优化：直接用 getByRole('button', { name: '修改' })，避免 name: 'update' 匹配不到
+  await page.getByRole('button', { name: '修改', exact: true }).first().click();
   await page.fill('#remind-title', '已编辑');
   await page.click('#btn-submit');
   // 编辑后截图
-  
   await page.screenshot({ path: 'screenshots/after-edit.png', fullPage: true });
   await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
@@ -62,7 +61,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
   // 删除提醒
-  await page.getByRole('button', { name: 'delete', exact: true }).first().click();
+  await page.getByRole('button', { name: '删除', exact: true }).first().click();
   // 删除后截图
   await page.screenshot({ path: 'screenshots/after-delete.png', fullPage: true });
   await expect(page.locator('#reminder-list')).not.toContainText('已编辑');

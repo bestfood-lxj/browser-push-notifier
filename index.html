@@ -99,12 +99,10 @@
 
         const editBtn = document.createElement('button');
         editBtn.textContent = '修改';
-        editBtn.name = 'update';
         editBtn.addEventListener('click', () => startEdit(item));
 
         const delBtn = document.createElement('button');
         delBtn.textContent = '删除';
-        delBtn.name = 'delete';
         delBtn.addEventListener('click', () => deleteReminder(item.id));
 
         li.appendChild(editBtn);
