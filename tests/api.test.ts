@@ -63,11 +63,11 @@ beforeEach(() => {
 });
 
 // 公共的创建提醒请求函数
-async function createReminder(content = 'API测试',title= '测试title',) {
+async function createReminder(content = 'API测试', title = '测试title') {
   const remindAt = Date.now() + 60000;
   const req = new Request('http://localhost/api/reminders', {
     method: 'POST',
-    body: JSON.stringify({ remindAt, content, subscription, title, }),
+    body: JSON.stringify({ remindAt, content, subscription, title }),
     headers: { 'Content-Type': 'application/json' },
   });
   const res = await workerEntrypoint.fetch(req, env);
@@ -88,26 +88,26 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
 
   it('should list reminders', async () => {
     // 保证有数据
-    const title = "测试title";
-    const { data: createData } = await createReminder('list测试',title);
+    const title = '测试title';
+    const { data: createData } = await createReminder('list测试', title);
     const id = createData.item.id;
     const req = new Request('http://localhost/api/reminders', { method: 'GET' });
     const res = await workerEntrypoint.fetch(req, env);
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(Array.isArray(data.items)).toBe(true);
-    const item = data.items.find(jt=>jt.id==id);
+    const item = data.items.find(jt => jt.id == id);
     expect(item).toBeTruthy();
     expect(item.title).toBe(title);
   });
 
   it('should update a reminder', async () => {
     // 先创建
-    const { data: createData } = await createReminder('update测试');
+    const { data: createData } = await createReminder('update测试', '原始标题');
     const id = createData.item.id;
     const req = new Request(`http://localhost/api/reminders/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ content: '更新', subscription }),
+      body: JSON.stringify({ content: '更新', title: '新标题', subscription }),
       headers: { 'Content-Type': 'application/json' },
     });
     const res = await workerEntrypoint.fetch(req, env);
@@ -115,6 +115,7 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
     const data = await res.json();
     expect(data.ok).toBe(true);
     expect(data.item.content).toBe('更新');
+    expect(data.item.title).toBe('新标题'); // 新增：验证标题被正确更新
   });
 
   it('should delete a reminder', async () => {
