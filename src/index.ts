@@ -34,7 +34,9 @@ function jsonResponse(data: unknown, status = 200): Response {
 function isAuthorized(request: Request, env: Env): boolean {
   if (!env.WORKER_AUTH_TOKEN) return true;
   const auth = request.headers.get('Authorization') || '';
-  return auth === `Bearer ${env.WORKER_AUTH_TOKEN}`;
+  let res= auth === `Bearer ${env.WORKER_AUTH_TOKEN}`;
+  if!(res){console.log(auth,`Bearer ${env.WORKER_AUTH_TOKEN}`)}
+  return res
 }
 
 export default {
