@@ -24,6 +24,19 @@ async function waitForLoad(page){
 }
 // 自动授予通知权限，相当于"同意订阅"
 test.use({ permissions: ['notifications'] });
+// 没有chrome,改用mock
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    PushManager.prototype.subscribe = async function () {
+      const sub = {
+        endpoint: 'https://fcm.googleapis.com/fcm/send/mock-endpoint',
+        expirationTime: null,
+        keys: { p256dh: 'mock-p256dh', auth: 'mock-auth' },
+      };
+      return { ...sub, toJSON: () => sub };
+    };
+  });
+});
 test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ context, page }) => {
   await waitForApiReady();
   await page.goto('http://localhost:5173/');
