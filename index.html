@@ -62,26 +62,17 @@
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         throw new Error('当前浏览器不支持 Service Worker 或 PushManager');
       }
-      setStatus("requestPermissionIng");
       const permission = await Notification.requestPermission();
-      setStatus("requestPermissioned");
       if (permission !== 'granted') {
-        setStatus("requestPermissionErr");
-        await new Promise(r => setTimeout(r, 5*1_000));
         throw new Error('未授予通知权限');
-        setStatus("requestPermissionErrThrow");
-        await new Promise(r => setTimeout(r, 5*1_000));
       }
-      setStatus("registerSwing");
       const registration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
-      setStatus("registerSwEd");
       //const existing = await registration.pushManager.getSubscription();
       const sub =await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
-      setStatus("getSubEd");
       currentSubscription = sub.toJSON();
       console.log(currentSubscription)
       document.getElementById('sub-status').textContent = '已订阅';
@@ -122,7 +113,6 @@
     }
 
     async function deleteReminder(id) {
-      setStatus('deleting');
       const res = await fetch(`/api/reminders/${encodeURIComponent(id)}`, {
         method: 'DELETE',
       });
@@ -134,7 +124,6 @@
       if (document.getElementById('editing-id').value === id) {
         resetForm();
       }
-      setStatus('deleted');
       await loadReminders();
     }
 
@@ -151,22 +140,17 @@
 
     document.getElementById('reminder-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      setStatus("subRequesting");
       const sub = currentSubscription || (await ensureSubscription());
-      setStatus("subscribed");
       const id = document.getElementById('editing-id').value.trim();
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
       const title = document.getElementById('remind-title').value.trim();
       const content = document.getElementById('remind-content').value.trim();
-      setStatus("submiting2");
       if (!Number.isFinite(remindAt) || !title || !content) {
         showError('请填写合法的时间、标题和提醒内容');
         return;
       }
-      setStatus("submiting3");
       const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
       const method = id ? 'PUT' : 'POST';
-      setStatus('saveing');
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -186,7 +170,6 @@
       }
 
       resetForm();
-      setStatus('saved');
       await loadReminders();
     });
 

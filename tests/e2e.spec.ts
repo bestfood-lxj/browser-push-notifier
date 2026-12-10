@@ -14,14 +14,7 @@ async function waitForApiReady() {
   }
   throw new Error('API 服务未在 30 秒内启动');
 }
-async function waitForLoad(page){
-  while (true){
-    const texts = await page.locator('[data-status]').allTextContents();
-    console.log(texts);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    if(texts === "loaded"){break;}
-  }
-}
+
 // 自动授予通知权限，相当于"同意订阅"
 test.use({ permissions: ['notifications'] });
 // 没有chrome,改用mock
@@ -48,13 +41,11 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.click('#btn-submit');
   
   // 提交表单后截图
-  await waitForLoad(page);
   await page.screenshot({ path: 'screenshots/after-add.png', fullPage: true });
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 点击刷新按钮，确保刷新后仍有该提醒
   await page.click('#btn-refresh');
-  await waitForLoad(page);
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 编辑提醒
@@ -63,7 +54,6 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.click('#btn-submit');
   // 编辑后截图
   
-  await waitForLoad(page);
   await page.screenshot({ path: 'screenshots/after-edit.png', fullPage: true });
   await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
@@ -74,7 +64,6 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   // 删除提醒
   await page.click('text=删除');
   // 删除后截图
-  await waitForLoad(page);
   await page.screenshot({ path: 'screenshots/after-delete.png', fullPage: true });
   await expect(page.locator('#reminder-list')).not.toContainText('已编辑');
 
