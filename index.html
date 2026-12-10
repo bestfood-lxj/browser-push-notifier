@@ -62,12 +62,18 @@
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         throw new Error('当前浏览器不支持 Service Worker 或 PushManager');
       }
+      setStatus("requestPermissionIng");
       const permission = await Notification.requestPermission();
+      setStatus("requestPermissioned");
       if (permission !== 'granted') {
+        setStatus("requestPermissionErr");
         throw new Error('未授予通知权限');
       }
+      setStatus("registerSwing");
       const registration = await navigator.serviceWorker.register('/sw.js');
+      setStatus("registerSwEd");
       const existing = await registration.pushManager.getSubscription();
+      setStatus("getSubscriptionEd");
       const sub =
         existing ||
         (await registration.pushManager.subscribe({
