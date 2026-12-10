@@ -67,20 +67,20 @@
       setStatus("requestPermissioned");
       if (permission !== 'granted') {
         setStatus("requestPermissionErr");
+        await new Promise(r => setTimeout(r, 5*1_000));
         throw new Error('未授予通知权限');
+        setStatus("requestPermissionErrThrow");
+        await new Promise(r => setTimeout(r, 5*1_000));
       }
       setStatus("registerSwing");
       const registration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
       setStatus("registerSwEd");
-      const existing = await registration.pushManager.getSubscription();
-      setStatus("getSubscriptionEd");
-      const sub =
-        existing ||
-        (await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-        }));
+      //const existing = await registration.pushManager.getSubscription();
+      const sub =await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      };
       setStatus("getSubEd");
       currentSubscription = sub.toJSON();
       console.log(currentSubscription)
