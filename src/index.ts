@@ -35,7 +35,7 @@ function isAuthorized(request: Request, env: Env): boolean {
   if (!env.WORKER_AUTH_TOKEN) return true;
   const auth = request.headers.get('Authorization') || '';
   let res= auth === `Bearer ${env.WORKER_AUTH_TOKEN}`;
-  if(!res){console.log(auth,`Bearer ${env.WORKER_AUTH_TOKEN}`)}
+  if(!res){console.log("WORKER_AUTH_TOKEN err")}
   return res
 }
 

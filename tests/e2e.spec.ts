@@ -49,7 +49,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
   // 编辑提醒
-  await page.click('text=修改');
+  await page.getByRole('button', { name: 'update', exact: true }).first().click();
   await page.fill('#remind-title', '已编辑');
   await page.click('#btn-submit');
   // 编辑后截图
@@ -62,7 +62,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
   // 删除提醒
-  await page.click('text=删除');
+  await page.getByRole('button', { name: 'delete', exact: true }).first().click();
   // 删除后截图
   await page.screenshot({ path: 'screenshots/after-delete.png', fullPage: true });
   await expect(page.locator('#reminder-list')).not.toContainText('已编辑');
