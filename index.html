@@ -71,6 +71,7 @@
       }
       setStatus("registerSwing");
       const registration = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
       setStatus("registerSwEd");
       const existing = await registration.pushManager.getSubscription();
       setStatus("getSubscriptionEd");
@@ -80,6 +81,7 @@
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
         }));
+      setStatus("getSubEd");
       currentSubscription = sub.toJSON();
       console.log(currentSubscription)
       document.getElementById('sub-status').textContent = '已订阅';
