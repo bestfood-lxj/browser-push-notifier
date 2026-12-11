@@ -19,7 +19,7 @@ function buildMultiRemind(remindAt: number, days: number[]) {
 }
 
 test('DO 支持多次提醒 sent 状态变更', async () => {
-  const remindAt = Date.UTC(2030, 0, 1, 12, 0, 0);
+  const remindAt = Date.now() + 1000; // 1秒后
   const multiRemind = buildMultiRemind(remindAt, [2, 1, 0]);
   const record = {
     id: 'testid',
