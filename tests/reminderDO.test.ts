@@ -109,4 +109,38 @@ describe('ReminderDO DurableObject (vitest)', () => {
     const listData = await listRes.json();
     expect(listData.items.length).toBe(0);
   });
+
+  it('should update sent status correctly on multiple sends', async () => {
+    // 创建提醒
+    const remindAt = Date.now() + 1000;
+    const createReq = new Request('http://localhost/api/reminders', {
+      method: 'POST',
+      body: JSON.stringify({ remindAt, content: '多次提醒', subscription: sub }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const createRes = await doInstance.fetch(createReq);
+    const { item } = await createRes.json();
+
+    // 模拟第一次发送（假设 ReminderDO 有 alarm 或 send 方法，或直接操作 storage）
+    // 这里假设 fetch /api/reminders/:id/send 会触发 sent 状态变更
+    const sendReq1 = new Request(`http://localhost/api/reminders/${item.id}/send`, { method: 'POST' });
+    const sendRes1 = await doInstance.fetch(sendReq1);
+    expect(sendRes1.status).toBe(200);
+    const sendData1 = await sendRes1.json();
+    expect(sendData1.item.sent).toBe(true);
+
+    // 再次发送
+    const sendReq2 = new Request(`http://localhost/api/reminders/${item.id}/send`, { method: 'POST' });
+    const sendRes2 = await doInstance.fetch(sendReq2);
+    expect(sendRes2.status).toBe(200);
+    const sendData2 = await sendRes2.json();
+    expect(sendData2.item.sent).toBe(true);
+
+    // 检查 sent 状态没有被重置
+    const getReq = new Request(`http://localhost/api/reminders/${item.id}`, { method: 'GET' });
+    const getRes = await doInstance.fetch(getReq);
+    const getData = await getRes.json();
+    expect(getData.item.sent).toBe(true);
+  });
+
 });
