@@ -22,6 +22,16 @@ export interface ReminderRecord {
   subscriptionExpired?: boolean;
   status: 'pending' | 'sent' | 'expired';
   updatedAt: number;
+  // 新增字段
+  multiRemind?: {
+    times: number[]; // 所有计划推送的时间戳（毫秒）
+    sent?: boolean[]; // 每个时间点是否已推送（与 times 一一对应）
+    config?: {
+      repeatType: 'interval' | 'fixed';
+      intervalCount?: number;
+      fixedDaysBefore?: number[];
+    }
+  }
 }
 
 function jsonResponse(data: unknown, status = 200): Response {
@@ -140,6 +150,14 @@ export class ReminderDO extends DurableObject<Env> {
     }
 
     const id = crypto.randomUUID();
+    // 支持 multiRemind
+    let multiRemind = body.multiRemind;
+    if (multiRemind && Array.isArray(multiRemind.times)) {
+      multiRemind.times = multiRemind.times.sort((a, b) => a - b);
+      multiRemind.sent = new Array(multiRemind.times.length).fill(false);
+    } else {
+      multiRemind = undefined;
+    }
     const record: ReminderRecord = {
       id,
       remindAt: Number(body.remindAt),
@@ -149,6 +167,7 @@ export class ReminderDO extends DurableObject<Env> {
       subscriptionExpired: false,
       status: 'pending',
       updatedAt: Date.now(),
+      multiRemind,
     };
 
     await this.ctx.storage.put(`${ReminderDO.PREFIX}${id}`, record);
@@ -179,6 +198,15 @@ export class ReminderDO extends DurableObject<Env> {
       return jsonResponse({ ok: false, error: '订阅已失效，请重新确认浏览器订阅' }, 400);
     }
 
+    // 支持 multiRemind
+    let multiRemind = body.multiRemind ?? existing.multiRemind;
+    if (multiRemind && Array.isArray(multiRemind.times)) {
+      multiRemind.times = multiRemind.times.sort((a, b) => a - b);
+      const oldSent = multiRemind.sent || [];
+      multiRemind.sent = multiRemind.times.map((_, i) => oldSent[i] || false);
+    } else {
+      multiRemind = undefined;
+    }
     const updated: ReminderRecord = {
       ...existing,
       remindAt: body.remindAt !== undefined ? Number(body.remindAt) : existing.remindAt,
@@ -188,6 +216,7 @@ export class ReminderDO extends DurableObject<Env> {
       subscriptionExpired: false,
       status: 'pending',
       updatedAt: Date.now(),
+      multiRemind,
     };
 
     await this.ctx.storage.put(key, updated);
@@ -216,8 +245,63 @@ export class ReminderDO extends DurableObject<Env> {
   async alarm(): Promise<void> {
     const now = Date.now();
     const all = await this.getAllReminders();
+    // 多次提醒处理
+    for (const record of all) {
+      if (record.multiRemind && record.multiRemind.times && Array.isArray(record.multiRemind.sent)) {
+        let updated = false;
+        for (let i = 0; i < record.multiRemind.times.length; i++) {
+          if (!record.multiRemind.sent[i] && now >= record.multiRemind.times[i]) {
+            // 推送逻辑
+            try {
+              const sub = record.subscription;
+              if (!sub?.endpoint) continue;
+              const vapid: VapidKeys = {
+                subject: this.env.VAPID_SUBJECT || 'mailto:admin@example.com',
+                publicKey: this.env.VAPID_PUBLIC_KEY,
+                privateKey: this.env.VAPID_PRIVATE_KEY,
+              };
+              const message: PushMessage = {
+                data: JSON.stringify({
+                  title: '到点提醒',
+                  body: record.content,
+                  remindAt: record.remindAt,
+                  multiRemindIndex: i,
+                  multiRemindTime: record.multiRemind.times[i],
+                }),
+                options: { ttl: 3600 },
+              };
+              const pushInit = await buildPushPayload(message, sub, vapid);
+              const res = await fetch(sub.endpoint, pushInit);
+              if (res.status === 404 || res.status === 410) {
+                await this.purgeExpiredSubscription(sub.endpoint, record.id);
+                continue;
+              }
+              if (res.ok) {
+                record.multiRemind.sent[i] = true;
+                updated = true;
+              } else {
+                throw new Error(`Push failed with status ${res.status}`);
+              }
+            } catch (err) {
+              console.error('Failed to send multiRemind push', record.id, err);
+            }
+          }
+        }
+        // 若全部 sent，status 设为 sent
+        if (record.multiRemind.sent.length && record.multiRemind.sent.every(Boolean) && record.status !== 'sent') {
+          record.status = 'sent';
+          updated = true;
+        }
+        if (updated) {
+          record.updatedAt = Date.now();
+          await this.ctx.storage.put(`${ReminderDO.PREFIX}${record.id}`, record);
+        }
+      }
+    }
+
+    // 兼容老逻辑（单次提醒）
     const dueItems = all.filter(
-      (r) => r.status === 'pending' && r.remindAt <= now + 1000 && r.subscription?.endpoint
+      (r) => !r.multiRemind && r.status === 'pending' && r.remindAt <= now + 1000 && r.subscription?.endpoint
     );
 
     const vapid: VapidKeys = {

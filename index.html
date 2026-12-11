@@ -32,6 +32,23 @@
         <textarea id="remind-content" required="" placeholder="输入提醒事项" style="flex-grow: 1;"></textarea>
       </label>
       <br />
+      <!-- 多次提醒配置区块 -->
+      <fieldset style="margin-top:10px;padding:10px 8px 8px 8px;border:1px solid #ccc;">
+        <legend>多次提醒（可选）</legend>
+        <label style="margin-right:10px;">
+          <input type="radio" name="multi-type" value="interval" checked> 区间均分
+        </label>
+        <input type="number" id="interval-count" min="2" max="10" value="2" style="width:50px;"> 次，从现在到截止时间
+        <br />
+        <label style="margin-right:10px;">
+          <input type="radio" name="multi-type" value="fixed"> 指定天数
+        </label>
+        <input type="text" id="fixed-days" placeholder="如 30,7,1,0" style="width:120px;"> 天前提醒（逗号分隔，0=截止日）
+        <br />
+        <button type="button" id="btn-preview-multi">预览提醒时间点</button>
+        <div id="multi-preview" style="margin-top:6px;color:#555;font-size:.95em;"></div>
+      </fieldset>
+      <br />
       <button type="submit" id="btn-submit">保存提醒</button>
       <button type="button" id="btn-cancel-edit" style="display:none;">取消编辑</button>
     </form>
@@ -145,6 +162,33 @@
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
       const title = document.getElementById('remind-title').value.trim();
       const content = document.getElementById('remind-content').value.trim();
+      // 多次提醒配置
+      let multiRemind = undefined;
+      const type = document.querySelector('input[name="multi-type"]:checked').value;
+      if (type === 'interval') {
+        const n = parseInt(document.getElementById('interval-count').value, 10);
+        if (n >= 2 && Number.isFinite(remindAt)) {
+          const now = Date.now();
+          const step = (remindAt - now) / (n - 1);
+          if (step > 0) {
+            const times = Array.from({length: n}, (_, i) => Math.round(now + i * step));
+            multiRemind = {
+              times,
+              config: { repeatType: 'interval', intervalCount: n }
+            };
+          }
+        }
+      } else if (type === 'fixed') {
+        const daysStr = document.getElementById('fixed-days').value;
+        const days = daysStr.split(',').map(s => parseInt(s.trim(), 10)).filter(Number.isFinite);
+        if (days.length && Number.isFinite(remindAt)) {
+          const times = days.map(d => remindAt - d * 86400000).filter(t => t > Date.now()).sort((a,b)=>a-b);
+          multiRemind = {
+            times,
+            config: { repeatType: 'fixed', fixedDaysBefore: days }
+          };
+        }
+      }
       if (!Number.isFinite(remindAt) || !title || !content) {
         showError('请填写合法的时间、标题和提醒内容');
         return;
@@ -160,6 +204,7 @@
           title,
           content,
           subscription: sub,
+          multiRemind,
         }),
       });
 
@@ -204,9 +249,48 @@
       document.getElementById('remind-at').value = localDate;
       document.getElementById('remind-title').value = item.title || '';
       document.getElementById('remind-content').value = item.content;
+      // 回显多次提醒配置
+      if (item.multiRemind && item.multiRemind.config) {
+        if (item.multiRemind.config.repeatType === 'interval') {
+          document.querySelector('input[name="multi-type"][value="interval"]').checked = true;
+          document.getElementById('interval-count').value = item.multiRemind.config.intervalCount || 2;
+        } else if (item.multiRemind.config.repeatType === 'fixed') {
+          document.querySelector('input[name="multi-type"][value="fixed"]').checked = true;
+          document.getElementById('fixed-days').value = (item.multiRemind.config.fixedDaysBefore || []).join(',');
+        }
+      }
       document.getElementById('btn-cancel-edit').style.display = 'inline-block';
       clearError();
     }
+
+    // 多次提醒预览
+    document.getElementById('btn-preview-multi').addEventListener('click', () => {
+      const remindAt = new Date(document.getElementById('remind-at').value).getTime();
+      const type = document.querySelector('input[name="multi-type"]:checked').value;
+      let times = [];
+      if (type === 'interval') {
+        const n = parseInt(document.getElementById('interval-count').value, 10);
+        if (n >= 2 && Number.isFinite(remindAt)) {
+          const now = Date.now();
+          const step = (remindAt - now) / (n - 1);
+          if (step > 0) {
+            times = Array.from({length: n}, (_, i) => Math.round(now + i * step));
+          }
+        }
+      } else if (type === 'fixed') {
+        const daysStr = document.getElementById('fixed-days').value;
+        const days = daysStr.split(',').map(s => parseInt(s.trim(), 10)).filter(Number.isFinite);
+        if (days.length && Number.isFinite(remindAt)) {
+          times = days.map(d => remindAt - d * 86400000).filter(t => t > Date.now()).sort((a,b)=>a-b);
+        }
+      }
+      const preview = document.getElementById('multi-preview');
+      if (times.length) {
+        preview.innerHTML = '计划提醒时间：<br>' + times.map(t => new Date(t).toLocaleString()).join('<br>');
+      } else {
+        preview.textContent = '无有效提醒时间';
+      }
+    });
   </script>
 </body>
 </html>
