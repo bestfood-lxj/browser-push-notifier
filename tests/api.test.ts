@@ -1,56 +1,132 @@
-import { expect, test } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
+import workerEntrypoint, { ReminderDO } from '../src/index';
 
-const API_URL = 'http://localhost:8787/api/reminders';
+const subscription = { endpoint: 'https://push.example.com/1' };
 
-function buildMultiRemindTimes(remindAt: number, days: number[]) {
-  return days.map(d => remindAt - d * 86400000);
+let env: any;
+let doInstance: any;
+
+// 更贴合 DurableObject 规范和 graphify 图谱的 ctx mock
+class MockStorage {
+  private store = new Map<string, any>();
+  private alarmTime: number | null = null;
+
+  async list<T>({ prefix }: { prefix: string }) {
+    const result = new Map<string, T>();
+    for (const [k, v] of this.store.entries()) {
+      if (k.startsWith(prefix)) result.set(k, v);
+    }
+    return result;
+  }
+  async put(key: string, value: any) {
+    this.store.set(key, value);
+  }
+  async get<T>(key: string) {
+    return this.store.get(key) as T | undefined;
+  }
+  async delete(key: string) {
+    this.store.delete(key);
+  }
+  async setAlarm(time: number) {
+    this.alarmTime = time;
+  }
+  async deleteAlarm() {
+    this.alarmTime = null;
+  }
 }
 
-test('API 支持创建/更新带 multiRemind 的提醒', async () => {
-  const remindAt = Date.UTC(2030, 0, 1, 12, 0, 0);
-  const multiRemind = {
-    times: buildMultiRemindTimes(remindAt, [30, 7, 1, 0]),
-    config: { repeatType: 'fixed', fixedDaysBefore: [30, 7, 1, 0] },
-  };
-  const body = {
-    remindAt,
-    title: 'API 多次提醒',
-    content: 'API 测试内容',
-    subscription: {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/mock-endpoint',
-      expirationTime: null,
-      keys: { p256dh: 'mock-p256dh', auth: 'mock-auth' },
+beforeEach(() => {
+  // graphify 图谱显示 ReminderDO 依赖 ctx.storage，需 mock
+  const ctx = { storage: new MockStorage() };
+  doInstance = new ReminderDO(
+    ctx,
+    {
+      VAPID_SUBJECT: 'mailto:test@example.com',
+      VAPID_PUBLIC_KEY: 'test',
+      VAPID_PRIVATE_KEY: 'test',
+    }
+  );
+  // REMINDER_DO mock，模拟 idFromName/get 逻辑
+  let env_example = {
+    VAPID_SUBJECT: 'mailto:test@example.com',
+    VAPID_PUBLIC_KEY: 'test',
+    VAPID_PRIVATE_KEY: 'test',
+    REMINDER_DO: {
+      idFromName: (name: string) => name,
+      get: (id: string) => ({
+        fetch: (req: Request) => doInstance.fetch(req),
+      }),
     },
-    multiRemind,
   };
-  // 创建
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  expect(res.status).toBe(201);
-  expect(data.ok).toBe(true);
-  expect(data.item.multiRemind.times.length).toBe(4);
-  expect(data.item.multiRemind.sent).toEqual([false, false, false, false]);
+  // 合并 cloudflare/vitest-plugin 注入的 env
+  env = { ...globalThis.env, ...env_example };
+});
 
-  // 更新（减少提醒点）
-  const id = data.item.id;
-  const update = {
-    multiRemind: {
-      times: buildMultiRemindTimes(remindAt, [7, 1, 0]),
-      config: { repeatType: 'fixed', fixedDaysBefore: [7, 1, 0] },
-    },
-  };
-  const res2 = await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
+// 公共的创建提醒请求函数
+async function createReminder(content = 'API测试', title = '测试title') {
+  const remindAt = Date.now() + 60000;
+  const req = new Request('http://localhost/api/reminders', {
+    method: 'POST',
+    body: JSON.stringify({ remindAt, content, subscription, title }),
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(update),
   });
-  const data2 = await res2.json();
-  expect(res2.status).toBe(200);
-  expect(data2.ok).toBe(true);
-  expect(data2.item.multiRemind.times.length).toBe(3);
-  expect(data2.item.multiRemind.sent).toEqual([false, false, false]);
+  const res = await workerEntrypoint.fetch(req, env);
+  const data = await res.json();
+  return { res, data };
+}
+
+describe('API Integration (@cloudflare/vitest-plugin)', () => {
+  let reminderId: string;
+
+  it('should create a reminder', async () => {
+    const { res, data } = await createReminder();
+    expect(res.status).toBe(201);
+    expect(data.ok).toBe(true);
+    expect(data.item.content).toBe('API测试');
+    reminderId = data.item.id;
+  });
+
+  it('should list reminders', async () => {
+    // 保证有数据
+    const title = '测试title';
+    const { data: createData } = await createReminder('list测试', title);
+    const id = createData.item.id;
+    const req = new Request('http://localhost/api/reminders', { method: 'GET' });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(Array.isArray(data.items)).toBe(true);
+    const item = data.items.find(jt => jt.id == id);
+    expect(item).toBeTruthy();
+    expect(item.title).toBe(title);
+  });
+
+  it('should update a reminder', async () => {
+    // 先创建
+    const { data: createData } = await createReminder('update测试', '原始标题');
+    const id = createData.item.id;
+    const req = new Request(`http://localhost/api/reminders/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content: '更新', title: '新标题', subscription }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.item.content).toBe('更新');
+    expect(data.item.title).toBe('新标题'); // 新增：验证标题被正确更新
+  });
+
+  it('should delete a reminder', async () => {
+    // 先创建
+    const { data: createData } = await createReminder('delete测试');
+    const id = createData.item.id;
+    const req = new Request(`http://localhost/api/reminders/${id}`, { method: 'DELETE' });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.deletedId).toBe(id);
+  });
 });

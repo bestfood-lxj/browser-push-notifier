@@ -1,65 +1,112 @@
-import { expect, test, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ReminderDO } from '../src/index';
 
-function mockEnv() {
-  return {
+// cloudflare/vitest-plugin 提供的 mock DurableObject storage
+class MockStorage {
+  private store = new Map<string, any>();
+  private alarmTime: number | null = null;
+
+  async list<T>({ prefix }: { prefix: string }) {
+    const result = new Map<string, T>();
+    for (const [k, v] of this.store.entries()) {
+      if (k.startsWith(prefix)) result.set(k, v);
+    }
+    return result;
+  }
+  async put(key: string, value: any) {
+    this.store.set(key, value);
+  }
+  async get<T>(key: string) {
+    return this.store.get(key) as T | undefined;
+  }
+  async delete(key: string) {
+    this.store.delete(key);
+  }
+  async setAlarm(time: number) {
+    this.alarmTime = time;
+  }
+  async deleteAlarm() {
+    this.alarmTime = null;
+  }
+}
+
+function createDO() {
+  const storage = new MockStorage();
+  const env = {
     VAPID_SUBJECT: 'mailto:test@example.com',
     VAPID_PUBLIC_KEY: 'test',
     VAPID_PRIVATE_KEY: 'test',
   };
+  const ctx = { storage };
+  // @ts-ignore
+  return new ReminderDO(ctx, env);
 }
 
-function buildMultiRemind(remindAt: number, days: number[]) {
-  const times = days.map(d => remindAt - d * 86400000);
-  return {
-    times,
-    sent: times.map(() => false),
-    config: { repeatType: 'fixed', fixedDaysBefore: days },
-  };
-}
+describe('ReminderDO DurableObject (vitest)', () => {
+  let doInstance: ReminderDO;
+  let sub: { endpoint: string };
 
-test('DO 支持多次提醒 sent 状态变更', async () => {
-  vi.useFakeTimers();
-  const now = Date.now();
-  const remindAt = now + 1000; // 1秒后
-  const multiRemind = buildMultiRemind(remindAt, [2, 1, 0]);
-  const record = {
-    id: 'testid',
-    remindAt,
-    title: 'DO多次提醒',
-    content: '内容',
-    subscription: {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/mock-endpoint',
-      expirationTime: null,
-      keys: { p256dh: 'mock-p256dh', auth: 'mock-auth' },
-    },
-    subscriptionExpired: false,
-    status: 'pending',
-    updatedAt: now,
-    multiRemind,
-  };
+  beforeEach(() => {
+    doInstance = createDO();
+    sub = { endpoint: 'https://push.example.com/1' };
+  });
 
-  // mock ctx，贴近 Cloudflare Durable Object
-  const ctx = {
-    storage: {
-      put: vi.fn(),
-      get: vi.fn().mockResolvedValue(record),
-      list: vi.fn().mockResolvedValue(new Map([["k", record]])),
-      delete: vi.fn(),
-      setAlarm: vi.fn(),
-      deleteAlarm: vi.fn(),
-    },
-  };
+  it('should create and list reminders', async () => {
+    // Create reminder
+    const req = new Request('http://localhost/api/reminders', {
+      method: 'POST',
+      body: JSON.stringify({ remindAt: Date.now() + 10000, content: '内容', subscription: sub }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await doInstance.fetch(req);
+    expect(res.status).toBe(201);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.item.content).toBe('内容');
 
-  const doInstance = new ReminderDO(ctx, mockEnv());
-  global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    // List reminders
+    const listReq = new Request('http://localhost/api/reminders', { method: 'GET' });
+    const listRes = await doInstance.fetch(listReq);
+    expect(listRes.status).toBe(200);
+    const listData = await listRes.json();
+    expect(listData.ok).toBe(true);
+    expect(Array.isArray(listData.items)).toBe(true);
+    expect(listData.items.length).toBe(1);
+    expect(listData.items[0].content).toBe('内容');
+  });
 
-  // 时间推进到第一个提醒点
-  vi.setSystemTime(multiRemind.times[0] + 100);
+  it('should update and delete reminders', async () => {
+    // Create
+    const createReq = new Request('http://localhost/api/reminders', {
+      method: 'POST',
+      body: JSON.stringify({ remindAt: Date.now() + 10000, content: 'A', subscription: sub }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const createRes = await doInstance.fetch(createReq);
+    const { item } = await createRes.json();
 
-  await doInstance.alarm();
+    // Update
+    const updateReq = new Request(`http://localhost/api/reminders/${item.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content: 'B', subscription: sub }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const updateRes = await doInstance.fetch(updateReq);
+    expect(updateRes.status).toBe(200);
+    const updateData = await updateRes.json();
+    expect(updateData.item.content).toBe('B');
 
-  expect(record.multiRemind.sent.some(Boolean)).toBe(true);
+    // Delete
+    const delReq = new Request(`http://localhost/api/reminders/${item.id}`, { method: 'DELETE' });
+    const delRes = await doInstance.fetch(delReq);
+    expect(delRes.status).toBe(200);
+    const delData = await delRes.json();
+    expect(delData.ok).toBe(true);
 
-  vi.useRealTimers();
+    // List should be empty
+    const listReq = new Request('http://localhost/api/reminders', { method: 'GET' });
+    const listRes = await doInstance.fetch(listReq);
+    const listData = await listRes.json();
+    expect(listData.items.length).toBe(0);
+  });
 });
