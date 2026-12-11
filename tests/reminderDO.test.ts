@@ -1,5 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, } from 'vitest';
 import { ReminderDO } from '../src/index';
+
+
+// 在 describe 外部或 beforeEach 里 mock
+vi.mock('@block65/webcrypto-web-push', () => ({
+  buildPushPayload: vi.fn(async () => ({})), // 返回空对象即可
+}));
+
+globalThis.fetch = vi.fn(async () => ({
+  status: 200,
+  ok: true,
+})) as any;
 
 // cloudflare/vitest-plugin 提供的 mock DurableObject storage
 class MockStorage {
@@ -110,37 +121,61 @@ describe('ReminderDO DurableObject (vitest)', () => {
     expect(listData.items.length).toBe(0);
   });
 
-  it('should update sent status correctly on multiple sends', async () => {
-    // 创建提醒
-    const remindAt = Date.now() + 1000;
-    const createReq = new Request('http://localhost/api/reminders', {
+  
+  it('should update multiRemind sent status correctly after alarm', async () => {
+    // 构造多次提醒时间点
+    const now = Date.now();
+    const times = [now - 1000, now + 1000, now + 2000]; // 第一项已到期，后两项未到期
+  
+    // 创建带 multiRemind 的提醒
+    const req = new Request('http://localhost/api/reminders', {
       method: 'POST',
-      body: JSON.stringify({ remindAt, content: '多次提醒', subscription: sub }),
+      body: JSON.stringify({
+        remindAt: times[0],
+        content: '多次提醒',
+        subscription: sub,
+        multiRemind: { times: [...times] }
+      }),
       headers: { 'Content-Type': 'application/json' },
     });
-    const createRes = await doInstance.fetch(createReq);
-    const { item } = await createRes.json();
-
-    // 模拟第一次发送（假设 ReminderDO 有 alarm 或 send 方法，或直接操作 storage）
-    // 这里假设 fetch /api/reminders/:id/send 会触发 sent 状态变更
-    const sendReq1 = new Request(`http://localhost/api/reminders/${item.id}/send`, { method: 'POST' });
-    const sendRes1 = await doInstance.fetch(sendReq1);
-    expect(sendRes1.status).toBe(200);
-    const sendData1 = await sendRes1.json();
-    expect(sendData1.item.sent).toBe(true);
-
-    // 再次发送
-    const sendReq2 = new Request(`http://localhost/api/reminders/${item.id}/send`, { method: 'POST' });
-    const sendRes2 = await doInstance.fetch(sendReq2);
-    expect(sendRes2.status).toBe(200);
-    const sendData2 = await sendRes2.json();
-    expect(sendData2.item.sent).toBe(true);
-
-    // 检查 sent 状态没有被重置
-    const getReq = new Request(`http://localhost/api/reminders/${item.id}`, { method: 'GET' });
-    const getRes = await doInstance.fetch(getReq);
-    const getData = await getRes.json();
-    expect(getData.item.sent).toBe(true);
+    const res = await doInstance.fetch(req);
+    expect(res.status).toBe(201);
+    const { item } = await res.json();
+  
+    // 第一次 alarm，只应推送第一个
+    await doInstance.alarm();
+  
+    // 检查 sent 状态
+    const listReq = new Request('http://localhost/api/reminders', { method: 'GET' });
+    const listRes = await doInstance.fetch(listReq);
+    const listData = await listRes.json();
+    expect(listData.items.length).toBe(1);
+    const reminder = listData.items[0];
+    expect(reminder.multiRemind.sent).toEqual([true, false, false]);
+    expect(reminder.status).toBe('pending');
+  
+    // 模拟时间推进，第二项到期
+    reminder.multiRemind.times[1] = now - 500;
+    await doInstance.ctx.storage.put(`reminder:${reminder.id}`, reminder);
+    await doInstance.alarm();
+  
+    // 检查 sent 状态
+    const listRes2 = await doInstance.fetch(listReq);
+    const listData2 = await listRes2.json();
+    const reminder2 = listData2.items[0];
+    expect(reminder2.multiRemind.sent).toEqual([true, true, false]);
+    expect(reminder2.status).toBe('pending');
+  
+    // 所有都到期
+    reminder2.multiRemind.times[2] = now - 100;
+    await doInstance.ctx.storage.put(`reminder:${reminder2.id}`, reminder2);
+    await doInstance.alarm();
+  
+    // 检查 sent 状态和 status
+    const listRes3 = await doInstance.fetch(listReq);
+    const listData3 = await listRes3.json();
+    const reminder3 = listData3.items[0];
+    expect(reminder3.multiRemind.sent).toEqual([true, true, true]);
+    expect(reminder3.status).toBe('sent');
   });
-
 });
