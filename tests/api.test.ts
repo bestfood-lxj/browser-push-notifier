@@ -137,6 +137,9 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
     const data = await res.json();
     expect(data.ok).toBe(true);
     expect(data.deletedId).toBe(id);
+    const listRes = await workerEntrypoint.fetch(new Request('http://localhost/api/reminders'), env);
+    const listData = await listRes.json();
+    expect(listData.items.find((r: any) => r.id === id)).toBeUndefined();
   });
   it('should update multiRemind sent status correctly after alarm (API)', async () => {
     const now = Date.now();
