@@ -84,6 +84,16 @@ async function createReminder(content = 'API测试', title = '测试title') {
   return { res, data };
 }
 
+
+// 构造任意请求的辅助函数
+function makeRequest(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
+  return new Request(`http://localhost${path}`, {
+    method,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', ...headers },
+  });
+}
+
 describe('API Integration (@cloudflare/vitest-plugin)', () => {
   let reminderId: string;
 
@@ -193,5 +203,90 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
     reminder = listData.items.find((r: any) => r.id === item.id);
     expect(reminder.multiRemind.sent).toEqual([true, true, true]);
     expect(reminder.status).toBe('sent');
+  });
+});
+
+
+
+describe('鉴权 401', () => {
+  const token = 'secret-token';
+
+  beforeEach(() => {
+    // 配置 WORKER_AUTH_TOKEN 后才会启用鉴权
+    env = { ...env, WORKER_AUTH_TOKEN: token };
+  });
+
+  it('缺少 Authorization 头时返回 401', async () => {
+    const res = await workerEntrypoint.fetch(makeRequest('GET', '/api/reminders'), env);
+    expect(res.status).toBe(401);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('Unauthorized');
+  });
+
+  it('Token 错误时返回 401', async () => {
+    const req = makeRequest('GET', '/api/reminders', undefined, { Authorization: 'Bearer wrong-token' });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(401);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+  });
+
+  it('Token 正确时放行', async () => {
+    const req = makeRequest('GET', '/api/reminders', undefined, { Authorization: `Bearer ${token}` });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(200);
+  });
+});
+
+describe('参数校验 400', () => {
+  it.each(['remindAt', 'content', 'subscription'])('缺少 %s 时返回 400', async (field) => {
+    const body: Record<string, unknown> = {
+      remindAt: Date.now() + 60000,
+      content: '缺参测试',
+      subscription,
+    };
+    delete body[field];
+
+    const res = await workerEntrypoint.fetch(makeRequest('POST', '/api/reminders', body), env);
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('缺少 remindAt、content 或 subscription');
+  });
+});
+
+describe('提醒不存在 404', () => {
+  it('更新不存在的提醒时返回 404', async () => {
+    const req = makeRequest('PUT', '/api/reminders/not-exist', { content: 'x', subscription });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('提醒不存在');
+  });
+
+  it('删除不存在的提醒时返回 404', async () => {
+    const res = await workerEntrypoint.fetch(makeRequest('DELETE', '/api/reminders/not-exist'), env);
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('提醒不存在');
+  });
+});
+
+describe('方法不允许 405', () => {
+  it.each([
+    ['PATCH', '/api/reminders'],
+    ['PUT', '/api/reminders'],
+    ['DELETE', '/api/reminders'],
+    ['POST', '/api/reminders/some-id'],
+    ['GET', '/api/reminders/some-id'],
+  ])('%s %s 返回 405', async (method, path) => {
+    const res = await workerEntrypoint.fetch(makeRequest(method, path, method === 'POST' || method === 'PUT' ? {} : undefined), env);
+    expect(res.status).toBe(405);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('Method Not Allowed');
   });
 });
