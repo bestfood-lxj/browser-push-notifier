@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { ReminderDO } from '../src/index';
 
 function mockEnv() {
@@ -19,7 +19,9 @@ function buildMultiRemind(remindAt: number, days: number[]) {
 }
 
 test('DO 支持多次提醒 sent 状态变更', async () => {
-  const remindAt = Date.now() + 1000; // 1秒后
+  vi.useFakeTimers();
+  const now = Date.now();
+  const remindAt = now + 1000; // 1秒后
   const multiRemind = buildMultiRemind(remindAt, [2, 1, 0]);
   const record = {
     id: 'testid',
@@ -33,25 +35,31 @@ test('DO 支持多次提醒 sent 状态变更', async () => {
     },
     subscriptionExpired: false,
     status: 'pending',
-    updatedAt: Date.now(),
+    updatedAt: now,
     multiRemind,
   };
-  // mock ctx
+
+  // mock ctx，贴近 Cloudflare Durable Object
   const ctx = {
     storage: {
-      put: async () => {},
-      get: async () => record,
-      list: async () => new Map([["k", record]]),
-      delete: async () => {},
-      setAlarm: async () => {},
-      deleteAlarm: async () => {},
+      put: vi.fn(),
+      get: vi.fn().mockResolvedValue(record),
+      list: vi.fn().mockResolvedValue(new Map([["k", record]])),
+      delete: vi.fn(),
+      setAlarm: vi.fn(),
+      deleteAlarm: vi.fn(),
     },
   };
+
   const doInstance = new ReminderDO(ctx, mockEnv());
-  // mock推送
-  global.fetch = async () => ({ ok: true, status: 200 });
-  // 触发 alarm
+  global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+
+  // 时间推进到第一个提醒点
+  vi.setSystemTime(multiRemind.times[0] + 100);
+
   await doInstance.alarm();
-  // sent 应有部分变为 true
+
   expect(record.multiRemind.sent.some(Boolean)).toBe(true);
+
+  vi.useRealTimers();
 });
