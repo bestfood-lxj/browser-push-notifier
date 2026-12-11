@@ -1,10 +1,19 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, } from 'vitest';
 import workerEntrypoint, { ReminderDO } from '../src/index';
 
 const subscription = { endpoint: 'https://push.example.com/1' };
 
 let env: any;
 let doInstance: any;
+
+// mock push 相关依赖
+vi.mock('@block65/webcrypto-web-push', () => ({
+  buildPushPayload: vi.fn(async () => ({})),
+}));
+globalThis.fetch = vi.fn(async () => ({
+  status: 200,
+  ok: true,
+})) as any;
 
 // 更贴合 DurableObject 规范和 graphify 图谱的 ctx mock
 class MockStorage {
@@ -128,5 +137,58 @@ describe('API Integration (@cloudflare/vitest-plugin)', () => {
     const data = await res.json();
     expect(data.ok).toBe(true);
     expect(data.deletedId).toBe(id);
+  });
+  it('should update multiRemind sent status correctly after alarm (API)', async () => {
+    const now = Date.now();
+    const times = [now - 1000, now + 1000, now + 2000]; // 第一项已到期
+  
+    // 创建带 multiRemind 的提醒
+    const req = new Request('http://localhost/api/reminders', {
+      method: 'POST',
+      body: JSON.stringify({
+        remindAt: times[0],
+        content: 'API多次提醒',
+        title: 'API多次提醒title',
+        subscription,
+        multiRemind: { times: [...times] }
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const res = await workerEntrypoint.fetch(req, env);
+    expect(res.status).toBe(201);
+    const { item } = await res.json();
+  
+    // 第一次 alarm，只应推送第一个
+    await doInstance.alarm();
+  
+    // 查询，断言 sent 状态
+    let listReq = new Request('http://localhost/api/reminders', { method: 'GET' });
+    let listRes = await workerEntrypoint.fetch(listReq, env);
+    let listData = await listRes.json();
+    let reminder = listData.items.find((r: any) => r.id === item.id);
+    expect(reminder.multiRemind.sent).toEqual([true, false, false]);
+    expect(reminder.status).toBe('pending');
+  
+    // 模拟第二项到期
+    reminder.multiRemind.times[1] = now - 500;
+    await doInstance.ctx.storage.put(`reminder:${reminder.id}`, reminder);
+    await doInstance.alarm();
+  
+    listRes = await workerEntrypoint.fetch(listReq, env);
+    listData = await listRes.json();
+    reminder = listData.items.find((r: any) => r.id === item.id);
+    expect(reminder.multiRemind.sent).toEqual([true, true, false]);
+    expect(reminder.status).toBe('pending');
+  
+    // 所有都到期
+    reminder.multiRemind.times[2] = now - 100;
+    await doInstance.ctx.storage.put(`reminder:${reminder.id}`, reminder);
+    await doInstance.alarm();
+  
+    listRes = await workerEntrypoint.fetch(listReq, env);
+    listData = await listRes.json();
+    reminder = listData.items.find((r: any) => r.id === item.id);
+    expect(reminder.multiRemind.sent).toEqual([true, true, true]);
+    expect(reminder.status).toBe('sent');
   });
 });
