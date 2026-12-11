@@ -4,7 +4,6 @@
   "description": "browser and cloudflare",
   "type": "module",
   "scripts": {
-    "test:unit": "vitest run tests/reminderDO.test.ts",
     "test:api": "vitest run tests/api.test.ts",
     "test:e2e": "playwright test tests/e2e.spec.ts",
     "test:run": "wrangler deploy --dry-run",
