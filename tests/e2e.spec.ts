@@ -41,8 +41,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
   await page.locator('#remind-at').fill('2030-01-01T12:00');
   await page.locator('#remind-title').fill('端到端测试');
   await page.locator('#remind-content').fill('提醒内容');
-  // 触发校验
-  await page.locator('#remind-content').blur();
+
   // 提交
   await page.click('#btn-submit');
 
@@ -105,6 +104,7 @@ test('多次提醒配置（区间均分）端到端流程', async ({ page }) => 
   await expect(page.locator('#remind-title')).toHaveValue('区间均分提醒');
   await expect(page.locator('#interval-count')).toHaveValue('3');
   await expect(page.locator('#interval-start-at')).toHaveValue('2030-01-01T12:00');
+  await page.screenshot({ path: 'screenshots/#interval.png', fullPage: true });
   // 删除
   await page.click('#btn-submit'); // 先保存退出编辑
   await page.getByRole('button', { name: '删除', exact: true }).first().click();
@@ -125,6 +125,7 @@ test('多次提醒配置（指定天数）端到端流程', async ({ page }) => 
   // 预览
   await page.click('#btn-preview-multi');
   await expect(page.locator('#multi-preview')).toContainText('计划提醒时间');
+  await page.screenshot({ path: 'screenshots/fixed.png', fullPage: true });
   // 提交
   await page.click('#btn-submit');
   await expect(page.locator('#reminder-list')).toContainText('指定天数提醒');
