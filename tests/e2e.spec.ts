@@ -83,6 +83,7 @@ test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({
 test('多次提醒配置（区间均分）端到端流程', async ({ page }) => {
   await waitForApiReady();
   await page.goto('http://localhost:5173/');
+  await page.screenshot({ path: 'screenshots/#interval_20.png', fullPage: true });
 
   // 填写截止时间和开始时间
   await page.fill('#remind-at', '2030-01-10T12:00');
