@@ -24,7 +24,6 @@
       <br />
       <label  style="display: flex;padding-top: 10px;">
         提醒标题：
-        
         <textarea id="remind-title" required="" placeholder="输入提醒标题" style="flex-grow: 1;"></textarea>
       </label>
       <label  style="display: flex;padding-top: 10px;">
@@ -38,7 +37,13 @@
         <label style="margin-right:10px;">
           <input type="radio" name="multi-type" value="interval" checked> 区间均分
         </label>
-        <input type="number" id="interval-count" min="2" max="10" value="2" style="width:50px;"> 次，从现在到截止时间
+        <span id="interval-config">
+          <label style="margin-left:10px;">
+            开始时间：
+            <input type="datetime-local" id="interval-start-at" />
+          </label>
+          <input type="number" id="interval-count" min="2" max="10" value="2" style="width:50px;"> 次，从开始时间到截止时间
+        </span>
         <br />
         <label style="margin-right:10px;">
           <input type="radio" name="multi-type" value="fixed"> 指定天数
@@ -155,6 +160,21 @@
     document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
     document.getElementById('btn-refresh').addEventListener('click', loadReminders);
 
+    // 控制区间均分的开始时间输入显示
+    function updateIntervalConfigVisibility() {
+      const intervalConfig = document.getElementById('interval-config');
+      const intervalRadio = document.querySelector('input[name="multi-type"][value="interval"]');
+      if (intervalRadio.checked) {
+        intervalConfig.style.display = '';
+      } else {
+        intervalConfig.style.display = 'none';
+      }
+    }
+    document.querySelectorAll('input[name="multi-type"]').forEach(radio => {
+      radio.addEventListener('change', updateIntervalConfigVisibility);
+    });
+    updateIntervalConfigVisibility();
+
     document.getElementById('reminder-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const sub = currentSubscription || (await ensureSubscription());
@@ -167,14 +187,19 @@
       const type = document.querySelector('input[name="multi-type"]:checked').value;
       if (type === 'interval') {
         const n = parseInt(document.getElementById('interval-count').value, 10);
-        if (n >= 2 && Number.isFinite(remindAt)) {
-          const now = Date.now();
-          const step = (remindAt - now) / (n - 1);
+        const startAtStr = document.getElementById('interval-start-at').value;
+        const startAt = new Date(startAtStr).getTime();
+        if (n >= 2 && Number.isFinite(remindAt) && Number.isFinite(startAt)) {
+          if (startAt >= remindAt) {
+            showError('开始时间必须小于截止时间');
+            return;
+          }
+          const step = (remindAt - startAt) / (n - 1);
           if (step > 0) {
-            const times = Array.from({length: n}, (_, i) => Math.round(now + i * step));
+            const times = Array.from({length: n}, (_, i) => Math.round(startAt + i * step));
             multiRemind = {
               times,
-              config: { repeatType: 'interval', intervalCount: n }
+              config: { repeatType: 'interval', intervalCount: n, intervalStartAt: startAt }
             };
           }
         }
@@ -192,6 +217,13 @@
       if (!Number.isFinite(remindAt) || !title || !content) {
         showError('请填写合法的时间、标题和提醒内容');
         return;
+      }
+      if (type === 'interval') {
+        const startAtStr = document.getElementById('interval-start-at').value;
+        if (!startAtStr) {
+          showError('请填写区间均分的开始时间');
+          return;
+        }
       }
       const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
       const method = id ? 'PUT' : 'POST';
@@ -238,6 +270,7 @@
       document.getElementById('reminder-form').reset();
       document.getElementById('btn-cancel-edit').style.display = 'none';
       clearError();
+      updateIntervalConfigVisibility();
     }
     // 在 startEdit 里也清除
     function startEdit(item) {
@@ -254,6 +287,12 @@
         if (item.multiRemind.config.repeatType === 'interval') {
           document.querySelector('input[name="multi-type"][value="interval"]').checked = true;
           document.getElementById('interval-count').value = item.multiRemind.config.intervalCount || 2;
+          if (item.multiRemind.config.intervalStartAt) {
+            const localStart = new Date(item.multiRemind.config.intervalStartAt - new Date().getTimezoneOffset() * 60000)
+              .toISOString()
+              .slice(0, 16);
+            document.getElementById('interval-start-at').value = localStart;
+          }
         } else if (item.multiRemind.config.repeatType === 'fixed') {
           document.querySelector('input[name="multi-type"][value="fixed"]').checked = true;
           document.getElementById('fixed-days').value = (item.multiRemind.config.fixedDaysBefore || []).join(',');
@@ -261,6 +300,7 @@
       }
       document.getElementById('btn-cancel-edit').style.display = 'inline-block';
       clearError();
+      updateIntervalConfigVisibility();
     }
 
     // 多次提醒预览
@@ -270,11 +310,12 @@
       let times = [];
       if (type === 'interval') {
         const n = parseInt(document.getElementById('interval-count').value, 10);
-        if (n >= 2 && Number.isFinite(remindAt)) {
-          const now = Date.now();
-          const step = (remindAt - now) / (n - 1);
+        const startAtStr = document.getElementById('interval-start-at').value;
+        const startAt = new Date(startAtStr).getTime();
+        if (n >= 2 && Number.isFinite(remindAt) && Number.isFinite(startAt) && startAt < remindAt) {
+          const step = (remindAt - startAt) / (n - 1);
           if (step > 0) {
-            times = Array.from({length: n}, (_, i) => Math.round(now + i * step));
+            times = Array.from({length: n}, (_, i) => Math.round(startAt + i * step));
           }
         }
       } else if (type === 'fixed') {
