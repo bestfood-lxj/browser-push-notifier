@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:api": "vitest run tests/api.test.ts",
-    "test:e2e": "playwright test tests/e2e.spec.ts",
+    "test:e2e": "rm -fr .wrangler  && playwright test tests/e2e.spec.ts",
     "test:run": "wrangler deploy --dry-run",
     "e2e:setup": "playwright install-deps && playwright install chromium",
     "dev": "vite dev"
