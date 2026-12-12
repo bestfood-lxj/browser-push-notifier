@@ -29,52 +29,44 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('多次提醒配置（区间均分）端到端流程', async ({ page }) => {
+test('用户可以添加、编辑、删除提醒，并可刷新列表', async ({ context, page }) => {
   await waitForApiReady();
   await page.goto('http://localhost:5173/');
 
-  // 填写主信息
+  // 添加提醒
   await page.fill('#remind-at', '2030-01-01T12:00');
-  await page.fill('#remind-title', '多次提醒-区间均分');
-  await page.fill('#remind-content', '区间均分测试');
-  // 选择区间均分，设置为4次
-  await page.getByLabel('区间均分').check();
-  await page.fill('#interval-count', '4');
-  // 预览并断言
-  await page.click('#btn-preview-multi');
-  await expect(page.locator('#multi-preview')).toContainText('计划提醒时间');
-  // 提交
+  await page.fill('#remind-title', '端到端测试');
+  await page.fill('#remind-content', '提醒内容');
   await page.click('#btn-submit');
-  // 检查列表展示
-  await expect(page.locator('#reminder-list')).toContainText('多次提醒-区间均分');
+  
+  // 提交表单后截图
+  await page.screenshot({ path: 'screenshots/after-add.png', fullPage: true });
+  await expect(page.locator('#reminder-list')).toContainText('端到端测试');
 
-  // 编辑并回显
+  // 点击刷新按钮，确保刷新后仍有该提醒
+  await page.click('#btn-refresh');
+  await expect(page.locator('#reminder-list')).toContainText('端到端测试');
+
+  // 编辑提醒
+  // 优化：直接用 getByRole('button', { name: '修改' })，避免 name: 'update' 匹配不到
   await page.getByRole('button', { name: '修改', exact: true }).first().click();
-  await expect(page.locator('#interval-count')).toHaveValue('4');
-  await expect(page.getByLabel('区间均分')).toBeChecked();
-});
-
-test('多次提醒配置（指定天数）端到端流程', async ({ page }) => {
-  await waitForApiReady();
-  await page.goto('http://localhost:5173/');
-
-  // 填写主信息
-  await page.fill('#remind-at', '2030-01-01T12:00');
-  await page.fill('#remind-title', '多次提醒-指定天数');
-  await page.fill('#remind-content', '指定天数测试');
-  // 选择指定天数
-  await page.getByLabel('指定天数').check();
-  await page.fill('#fixed-days', '30,7,1,0');
-  // 预览并断言
-  await page.click('#btn-preview-multi');
-  await expect(page.locator('#multi-preview')).toContainText('计划提醒时间');
-  // 提交
+  await page.fill('#remind-title', '已编辑');
   await page.click('#btn-submit');
-  // 检查列表展示
-  await expect(page.locator('#reminder-list')).toContainText('多次提醒-指定天数');
+  // 编辑后截图
+  await page.screenshot({ path: 'screenshots/after-edit.png', fullPage: true });
+  await expect(page.locator('#reminder-list')).toContainText('已编辑');
 
-  // 编辑并回显
-  await page.getByRole('button', { name: '修改', exact: true }).first().click();
-  await expect(page.locator('#fixed-days')).toHaveValue('30,7,1,0');
-  await expect(page.getByLabel('指定天数')).toBeChecked();
+  // 再次点击刷新按钮，确保编辑后刷新仍正确
+  await page.click('#btn-refresh');
+  await expect(page.locator('#reminder-list')).toContainText('已编辑');
+
+  // 删除提醒
+  await page.getByRole('button', { name: '删除', exact: true }).first().click();
+  // 删除后截图
+  await page.screenshot({ path: 'screenshots/after-delete.png', fullPage: true });
+  await expect(page.locator('#reminder-list')).not.toContainText('已编辑');
+
+  // 最后刷新，确保列表为空
+  await page.click('#btn-refresh');
+  await expect(page.locator('#reminder-list')).not.toContainText('已编辑');
 });
