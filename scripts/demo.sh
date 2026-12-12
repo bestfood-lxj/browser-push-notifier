@@ -1,1 +1,1 @@
-curl https://reminder-push-worker.bestfood-lxj.workers.dev/api/reminder -v -H "Authorization: Bearer $WORKER_AUTH_TOKEN"
+curl https://reminder-push-worker.bestfood-lxj.workers.dev/api/reminders -v -H "Authorization: Bearer $WORKER_AUTH_TOKEN"
