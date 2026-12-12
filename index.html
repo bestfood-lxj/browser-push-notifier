@@ -1,72 +1,769 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>浏览器到点提醒</title>
+ 
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #090a0d;
+      --bg-card: #12141a;
+      --bg-card-hover: #171a22;
+      --bg-input: #0c0e13;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #f4f5f8;
+      --text-secondary: #a3aab8;
+      --accent-primary: #be123c;
+      --accent-primary-hover: #e11d48;
+      --accent-secondary: #0369a1;
+      --accent-secondary-hover: #0284c7;
+      --status-success-bg: rgba(16, 185, 129, 0.16);
+      --status-success-text: #6ee7b7;
+      --status-error-bg: rgba(239, 68, 68, 0.16);
+      --status-error-text: #fca5a5;
+      --status-error-border: rgba(239, 68, 68, 0.35);
+      --status-neutral-bg: rgba(255, 255, 255, 0.08);
+      --status-neutral-text: #cbd5e1;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-full: 9999px;
+      --font-display: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans SC", sans-serif;
+      --font-body: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+      --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+
+    .page-shell {
+      min-height: 1024px;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(190, 18, 60, 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 85% 10%, rgba(3, 105, 161, 0.12), transparent 65%),
+        var(--bg-canvas);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 48px 28px 72px;
+        gap: 28px;
+      }
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 768px) {
+      .page-title {
+        font-size: 36px;
+      }
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 26px 28px;
+      }
+    }
+
+    /* Subscription Banner */
+    .sub-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .sub-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .sub-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+
+   
+    .sub-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sub-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: var(--radius-full);
+      padding: 3px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .badge-neutral {
+      background-color: var(--status-neutral-bg);
+      color: var(--status-neutral-text);
+    }
+
+    .badge-success {
+      background-color: var(--status-success-bg);
+      color: var(--status-success-text);
+    }
+
+    .badge-error {
+      background-color: var(--status-error-bg);
+      color: var(--status-error-text);
+    }
+
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      padding: 10px 20px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #7dd3fc;
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--accent-secondary);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--accent-secondary-hover);
+    }
+
+    .btn-ghost {
+      background-color: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-danger {
+      background-color: var(--status-error-bg);
+      color: var(--status-error-text);
+      border-color: var(--status-error-border);
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 12px;
+      gap: 5px;
+    }
+
+    
+
+    .btn-full-mobile {
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .btn-full-mobile {
+        width: auto;
+      }
+    }
+
+    /* Form Card */
+    .form-card {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title-icon {
+      color: #fda4af;
+      font-size: 22px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--status-error-bg);
+      border: 1px solid var(--status-error-border);
+      color: var(--status-error-text);
+      font-size: 13px;
+    }
+
+    .error-banner.is-visible {
+      display: flex;
+    }
+
+    .reminder-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-control {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .field-control--mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-control::placeholder {
+      color: rgba(163, 170, 184, 0.55);
+    }
+
+    .field-control:focus {
+      outline: none;
+      border-color: #fb7185;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+    }
+
+    textarea.field-control {
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .form-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+      }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* List Section */
+    .list-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .list-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .reminder-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .reminder-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    @media (min-width: 640px) {
+      .reminder-card {
+        padding: 20px 24px;
+      }
+    }
+
+    .reminder-card:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .reminder-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .reminder-card-top {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .reminder-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reminder-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .reminder-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .reminder-content {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .reminder-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .empty-state {
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    
+    /* Multi-Reminder Fieldset */
+    .multi-fieldset {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: rgba(255, 255, 255, 0.02);
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .multi-legend {
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .multi-option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .multi-option-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .radio-label input[type="radio"] {
+      accent-color: #e11d48;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .multi-inline-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .field-control--inline {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .field-control--count {
+      width: 68px;
+      text-align: center;
+    }
+
+    .field-control--days {
+      width: 140px;
+    }
+
+    .multi-preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .multi-preview-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .multi-preview-box:empty {
+      display: none;
+    }
+  </style>
 </head>
 <body>
-  <h1>到点提醒管理</h1>
+  <div class="page-shell">
+    <main class="container">
 
-  <section>
-    <button id="btn-subscribe">1. 确认订阅浏览器通知</button>
-    <span id="sub-status">未订阅</span>
-  </section>
+      <!-- Page Header & Notification Subscription Card -->
+      <header class="page-header">
+        <div class="title-group">
+          <h1 class="page-title">到点提醒管理</h1>
+          <p class="page-subtitle">订阅浏览器推送通知并管理您的定时提醒事项，到点后将自动发送桌面提醒。</p>
+        </div>
 
-  <section>
-    <h2 id="form-title">新建提醒</h2>
-    <div id="error-message" style="color:red;margin-bottom:8px;"></div>
-    <form id="reminder-form">
-      <input type="hidden" id="editing-id" />
-      <label>
-        提醒时间：
-        <input type="datetime-local" id="remind-at" required />
-      </label>
-      <br />
-      <label  style="display: flex;padding-top: 10px;">
-        提醒标题：
-        <textarea id="remind-title" required="" placeholder="输入提醒标题" style="flex-grow: 1;"></textarea>
-      </label>
-      <label  style="display: flex;padding-top: 10px;">
-        提醒内容：
-        <textarea id="remind-content" required="" placeholder="输入提醒事项" style="flex-grow: 1;"></textarea>
-      </label>
-      <br />
-      <!-- 多次提醒配置区块 -->
-      <fieldset style="margin-top:10px;padding:10px 8px 8px 8px;border:1px solid #ccc;">
-        <legend>提醒次数（可选）</legend>
-        <label style="margin-right:10px;">
-          <input type="radio" name="multi-type" value="once" checked> 默认单次提醒
-        </label>
-        <label style="margin-right:10px;">
-          <input type="radio" name="multi-type" value="interval"> 区间均分
-        </label>
-        <span id="interval-config">
-          <label style="margin-left:10px;">
-            开始时间：
-            <input type="datetime-local" id="interval-start-at" />
+        <section aria-label="通知订阅设置" class="card sub-card">
+          <div class="sub-info">
+            <div class="sub-meta">
+              <div class="sub-title-row">
+                <span class="sub-title">浏览器推送权限</span>
+                <span id="sub-status" role="status" class="badge badge-neutral">未订阅</span>
+              </div>
+              <p class="sub-desc">保存提醒前需先授予当前浏览器的通知推送权限。</p>
+            </div>
+          </div>
+
+          <button id="btn-subscribe" type="button" class="btn btn-secondary btn-full-mobile">
+            <span>1. 确认订阅浏览器通知</span>
+          </button>
+        </section>
+      </header>
+
+      <!-- Create / Edit Reminder Form -->
+      <section aria-labelledby="form-title" class="card form-card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 id="form-title" class="card-title">新建提醒</h2>
+          </div>
+          <span class="card-hint">所有字段均为必填</span>
+        </div>
+
+        <div id="error-message" role="alert" class="error-banner"></div>
+
+        <form id="reminder-form" class="reminder-form">
+          <input type="hidden" id="editing-id">
+
+          <label class="field">
+            <span class="field-label">提醒时间</span>
+            <input type="datetime-local" id="remind-at" required class="field-control field-control--mono">
           </label>
-          <input type="number" id="interval-count" min="2" max="10" value="2" style="width:50px;"> 次，从开始时间到截止时间
-        </span>
-        <br />
-        <label style="margin-right:10px;">
-          <input type="radio" name="multi-type" value="fixed"> 指定天数
-        </label>
-        <input type="text" id="fixed-days" placeholder="如 30,7,1,0" style="width:120px;"> 天前提醒（逗号分隔，0=截止日）
-        <br />
-        <button type="button" id="btn-preview-multi">预览提醒时间点</button>
-        <div id="multi-preview" style="margin-top:6px;color:#555;font-size:.95em;"></div>
-      </fieldset>
-      <br />
-      <button type="submit" id="btn-submit">保存提醒</button>
-      <button type="button" id="btn-cancel-edit" style="display:none;">取消编辑</button>
-    </form>
-  </section>
 
-  <section>
-    <h2>已添加的提醒 <span id="load-status" style="font-size: .7em;"></span></h2>
-    <button id="btn-refresh">刷新列表</button>
-    <ul id="reminder-list"></ul>
-  </section>
+          <label class="field">
+            <span class="field-label">提醒标题</span>
+            <textarea id="remind-title" rows="1" required placeholder="输入提醒标题" class="field-control"></textarea>
+          </label>
+
+          <label class="field">
+            <span class="field-label">提醒内容</span>
+            <textarea id="remind-content" rows="3" required placeholder="输入提醒事项" class="field-control"></textarea>
+          </label>
+
+          <!-- 多次提醒配置区块 -->
+          <fieldset class="multi-fieldset">
+            <legend class="multi-legend">提醒次数（可选）</legend>
+
+            <div class="multi-option-group">
+              <div class="multi-option-row">
+                <label class="radio-label">
+                  <input type="radio" name="multi-type" value="once" checked>
+                  <span>默认单次提醒</span>
+                </label>
+              </div>
+
+              <div class="multi-option-row">
+                <label class="radio-label">
+                  <input type="radio" name="multi-type" value="interval">
+                  <span>区间均分</span>
+                </label>
+                <span id="interval-config" class="multi-inline-group">
+                  <label class="multi-inline-group">
+                    <span>开始时间：</span>
+                    <input type="datetime-local" id="interval-start-at" class="field-control field-control--mono field-control--inline">
+                  </label>
+                  <input type="number" id="interval-count" min="2" max="10" value="2" class="field-control field-control--mono field-control--inline field-control--count">
+                  <span>次，从开始时间到截止时间</span>
+                </span>
+              </div>
+
+              <div class="multi-option-row">
+                <label class="radio-label">
+                  <input type="radio" name="multi-type" value="fixed">
+                  <span>指定天数</span>
+                </label>
+                <div class="multi-inline-group">
+                  <input type="text" id="fixed-days" placeholder="如 30,7,1,0" class="field-control field-control--mono field-control--inline field-control--days">
+                  <span>天前提醒（逗号分隔，0=截止日）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="multi-preview-actions">
+              <button type="button" id="btn-preview-multi" class="btn btn-ghost btn-sm">
+                <span>预览提醒时间点</span>
+              </button>
+            </div>
+            <div id="multi-preview" class="multi-preview-box"></div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="button" id="btn-cancel-edit" class="btn btn-ghost btn-full-mobile is-hidden">
+              <span>取消编辑</span>
+            </button>
+
+            <button type="submit" id="btn-submit" class="btn btn-primary btn-full-mobile">
+              <span>保存提醒</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Added Reminders List -->
+      <section aria-labelledby="list-heading" class="list-section">
+        <div class="list-header">
+          <div class="list-title-wrap">
+            <h2 id="list-heading" class="list-title">已添加的提醒</h2>
+            <span id="load-status" class="badge badge-neutral badge-mono"></span>
+          </div>
+
+          <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm">
+            <span>刷新列表</span>
+          </button>
+        </div>
+
+        <ul id="reminder-list" class="reminder-list"></ul>
+      </section>
+
+    </main>
+  </div>
 
   <script type="module">
     const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
@@ -83,6 +780,18 @@
       return outputArray;
     }
 
+    function updateSubStatus(subscribed) {
+      const statusEl = document.getElementById('sub-status');
+      if (!statusEl) return;
+      if (subscribed) {
+        statusEl.textContent = '已订阅';
+        statusEl.className = 'badge badge-success';
+      } else {
+        statusEl.textContent = '未订阅';
+        statusEl.className = 'badge badge-neutral';
+      }
+    }
+
     async function ensureSubscription() {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         throw new Error('当前浏览器不支持 Service Worker 或 PushManager');
@@ -93,46 +802,113 @@
       }
       const registration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
-      //const existing = await registration.pushManager.getSubscription();
-      const sub =await registration.pushManager.subscribe({
+      const sub = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
       currentSubscription = sub.toJSON();
-      console.log(currentSubscription)
-      document.getElementById('sub-status').textContent = '已订阅';
+      updateSubStatus(true);
       return currentSubscription;
     }
-    function setStatus(status){
+
+    function setStatus(status) {
       const loadStatus = document.getElementById('load-status');
-      loadStatus.setAttribute('data-status',status) ;
-      loadStatus.innerText=".."+status;
+      if (!loadStatus) return;
+      loadStatus.setAttribute('data-status', status);
+      loadStatus.textContent = status === 'loading' ? '加载中...' : '已同步';
     }
-    async function loadReminders() {
-      setStatus('loading');
-      const res = await fetch('/api/reminders');
-      const data = await res.json();
+
+    function renderReminders(items) {
       const listEl = document.getElementById('reminder-list');
       listEl.innerHTML = '';
 
-      const items = data.items || [];
+      if (!items || items.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'empty-state';
+        emptyLi.innerHTML = `
+          <p class="reminder-title">暂无已添加的提醒</p>
+          <p class="sub-desc">在上方表单填写时间与内容，即可创建一条新提醒。</p>
+        `;
+        listEl.appendChild(emptyLi);
+        return;
+      }
+
       for (const item of items) {
         const li = document.createElement('li');
-        const dt = new Date(item.remindAt).toLocaleString();
-        const subNote = item.subscriptionExpired ? ' [订阅已失效/清理]' : '';
-        li.textContent = `[${dt}] ${item.title ? item.title + ' - ' : ''}${item.content} (状态: ${item.status}${subNote}) `;
+        li.className = 'reminder-card';
+
+        const header = document.createElement('div');
+        header.className = 'reminder-card-top';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'reminder-title-wrap';
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'reminder-title';
+        titleEl.textContent = item.title || '未命名提醒';
+        titleWrap.appendChild(titleEl);
+
+        const statusBadge = document.createElement('span');
+        statusBadge.setAttribute('role', 'status');
+        if (item.subscriptionExpired) {
+          statusBadge.className = 'badge badge-error';
+          statusBadge.textContent = `${item.status} · 订阅已失效/清理`;
+        } else {
+          statusBadge.className = 'badge badge-neutral';
+          statusBadge.textContent = item.status || '待推送';
+        }
+        titleWrap.appendChild(statusBadge);
+
+        const timeEl = document.createElement('time');
+        timeEl.className = 'reminder-time';
+        timeEl.textContent = new Date(item.remindAt).toLocaleString('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        header.appendChild(titleWrap);
+        header.appendChild(timeEl);
+
+        const contentEl = document.createElement('p');
+        contentEl.className = 'reminder-content';
+        contentEl.textContent = item.content;
+
+        const footer = document.createElement('div');
+        footer.className = 'reminder-footer';
 
         const editBtn = document.createElement('button');
-        editBtn.textContent = '修改';
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-ghost btn-sm';
+        editBtn.innerHTML = '<span>修改</span>';
         editBtn.addEventListener('click', () => startEdit(item));
 
         const delBtn = document.createElement('button');
-        delBtn.textContent = '删除';
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.innerHTML = '<span>删除</span>';
         delBtn.addEventListener('click', () => deleteReminder(item.id));
 
-        li.appendChild(editBtn);
-        li.appendChild(delBtn);
+        footer.appendChild(editBtn);
+        footer.appendChild(delBtn);
+
+        li.appendChild(header);
+        li.appendChild(contentEl);
+        li.appendChild(footer);
         listEl.appendChild(li);
+      }
+    }
+
+    async function loadReminders() {
+      setStatus('loading');
+      try {
+        const res = await fetch('/api/reminders');
+        const data = await res.json();
+        renderReminders(data.items || []);
+      } catch (_err) {
+        renderReminders([]);
       }
       setStatus('loaded');
     }
@@ -167,7 +943,7 @@
     function updateIntervalConfigVisibility() {
       const intervalConfig = document.getElementById('interval-config');
       const intervalRadio = document.querySelector('input[name="multi-type"][value="interval"]');
-      if (intervalRadio.checked) {
+      if (intervalRadio && intervalRadio.checked) {
         intervalConfig.style.display = '';
       } else {
         intervalConfig.style.display = 'none';
@@ -180,12 +956,20 @@
 
     document.getElementById('reminder-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const sub = currentSubscription || (await ensureSubscription());
+      let sub = currentSubscription;
+      if (!sub) {
+        try {
+          sub = await ensureSubscription();
+        } catch (err) {
+          showError(err.message);
+          return;
+        }
+      }
       const id = document.getElementById('editing-id').value.trim();
       const remindAt = new Date(document.getElementById('remind-at').value).getTime();
       const title = document.getElementById('remind-title').value.trim();
       const content = document.getElementById('remind-content').value.trim();
-      // 多次提醒配置
+
       let multiRemind = undefined;
       const type = document.querySelector('input[name="multi-type"]:checked').value;
       if (type === 'interval') {
@@ -217,6 +1001,7 @@
           };
         }
       }
+
       if (!Number.isFinite(remindAt) || !title || !content) {
         showError('请填写合法的时间、标题和提醒内容');
         return;
@@ -228,6 +1013,7 @@
           return;
         }
       }
+
       const url = id ? `/api/reminders/${encodeURIComponent(id)}` : '/api/reminders';
       const method = id ? 'PUT' : 'POST';
       const res = await fetch(url, {
@@ -258,7 +1044,13 @@
     function showError(msg) {
       const el = document.getElementById('error-message');
       if (el) {
-        el.textContent = msg || '';
+        if (msg) {
+          el.textContent = msg;
+          el.classList.add('is-visible');
+        } else {
+          el.textContent = '';
+          el.classList.remove('is-visible');
+        }
       }
     }
 
@@ -266,16 +1058,17 @@
       showError('');
     }
 
-    // 清除错误信息的时机：表单重置、成功保存、开始编辑
     function resetForm() {
       document.getElementById('editing-id').value = '';
       document.getElementById('form-title').textContent = '新建提醒';
       document.getElementById('reminder-form').reset();
-      document.getElementById('btn-cancel-edit').style.display = 'none';
+      document.getElementById('btn-cancel-edit').classList.add('is-hidden');
+      const preview = document.getElementById('multi-preview');
+      if (preview) preview.textContent = '';
       clearError();
       updateIntervalConfigVisibility();
     }
-    // 在 startEdit 里也清除
+
     function startEdit(item) {
       document.getElementById('editing-id').value = item.id;
       document.getElementById('form-title').textContent = '修改提醒';
@@ -285,7 +1078,6 @@
       document.getElementById('remind-at').value = localDate;
       document.getElementById('remind-title').value = item.title || '';
       document.getElementById('remind-content').value = item.content;
-      // 回显多次提醒配置
       if (item.multiRemind && item.multiRemind.config) {
         if (item.multiRemind.config.repeatType === 'interval') {
           document.querySelector('input[name="multi-type"][value="interval"]').checked = true;
@@ -301,9 +1093,10 @@
           document.getElementById('fixed-days').value = (item.multiRemind.config.fixedDaysBefore || []).join(',');
         }
       }
-      document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+      document.getElementById('btn-cancel-edit').classList.remove('is-hidden');
       clearError();
       updateIntervalConfigVisibility();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // 多次提醒预览
@@ -336,5 +1129,6 @@
       }
     });
   </script>
-</body>
-</html>
+
+
+</body></html>
