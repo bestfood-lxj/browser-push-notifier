@@ -87,14 +87,17 @@ test('多次提醒配置（区间均分）端到端流程', async ({ page }) => 
   // 填写截止时间和开始时间
   await page.fill('#remind-at', '2030-01-10T12:00');
   await page.fill('#interval-start-at', '2030-01-01T12:00');
+  await page.screenshot({ path: 'screenshots/#interval_80.png', fullPage: true });
   await page.fill('#remind-title', '区间均分提醒');
   await page.fill('#remind-content', '区间均分内容');
   // 选择区间均分，次数填3
   await page.getByRole('radio', { name: '区间均分' }).check();
+  await page.screenshot({ path: 'screenshots/#interval_90.png', fullPage: true });
   await page.fill('#interval-count', '3');
   // 预览
   await page.click('#btn-preview-multi');
   await expect(page.locator('#multi-preview')).toContainText('计划提醒时间');
+  await page.screenshot({ path: 'screenshots/#interval_99.png', fullPage: true });
   // 提交
   await page.click('#btn-submit');
   await expect(page.locator('#reminder-list')).toContainText('区间均分提醒');
