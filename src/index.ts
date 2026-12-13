@@ -103,17 +103,31 @@ export class ReminderDO extends DurableObject<Env> {
     const map = await this.ctx.storage.list<ReminderRecord>({ prefix: ReminderDO.PREFIX });
     return Array.from(map.values()).sort((a, b) => a.remindAt - b.remindAt);
   }
+  // 返回某条记录下一次需要推送的时间；没有待推送时间则返回 null
+  private getNextDueTime(r: ReminderRecord): number | null {
+    if (r.status !== 'pending' || !r.subscription?.endpoint) return null;
 
+    const multi = r.multiRemind;
+    if (multi && Array.isArray(multi.times)) {
+      const sent = multi.sent || [];
+      const pendingTimes = multi.times.filter((_, i) => !sent[i]);
+      return pendingTimes.length ? Math.min(...pendingTimes) : null;
+    }
+
+    return r.remindAt;
+  }
   private async rescheduleAlarm(): Promise<void> {
     const all = await this.getAllReminders();
-    const pending = all.filter((r) => r.status === 'pending' && r.subscription?.endpoint);
+    const nextTimes = all
+      .map((r) => this.getNextDueTime(r))
+      .filter((t): t is number => t !== null);
 
-    if (pending.length === 0) {
+    if (nextTimes.length === 0) {
       await this.ctx.storage.deleteAlarm();
       return;
     }
 
-    const earliest = Math.min(...pending.map((r) => r.remindAt));
+    const earliest = Math.min(...nextTimes);
     const targetTime = Math.max(earliest, Date.now() + 1000);
     await this.ctx.storage.setAlarm(targetTime);
   }
