@@ -39,6 +39,9 @@ class MockStorage {
   async setAlarm(time: number) {
     this.alarmTime = time;
   }
+  async getAlarm() {
+    return this.alarmTime;
+  }
   async deleteAlarm() {
     this.alarmTime = null;
   }
