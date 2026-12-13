@@ -290,3 +290,32 @@ describe('方法不允许 405', () => {
     expect(data.error).toBe('Method Not Allowed');
   });
 });
+
+
+describe('查询下次 alarm 时间', () => {
+  it('没有待执行提醒时返回 null', async () => {
+    const res = await workerEntrypoint.fetch(
+      makeRequest('GET', '/api/reminders/next-alarm'),
+      env
+    );
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.nextAlarm).toBeNull();
+    expect(data.nextAlarmAt).toBeNull();
+  });
+
+  it('创建提醒后返回最早提醒的时间', async () => {
+    const { data: createData } = await createReminder('alarm测试', 'alarm标题');
+    const remindAt = createData.item.remindAt;
+
+    const res = await workerEntrypoint.fetch(
+      makeRequest('GET', '/api/reminders/next-alarm'),
+      env
+    );
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.nextAlarm).toBe(remindAt);
+    expect(data.nextAlarmAt).toBe(new Date(remindAt).toISOString());
+  });
+});

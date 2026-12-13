@@ -75,6 +75,11 @@ export class ReminderDO extends DurableObject<Env> {
     const segments = url.pathname.replace(/^\/api\/reminders\/?/, '').split('/').filter(Boolean);
     const idParam = segments[0] ? decodeURIComponent(segments[0]) : null;
 
+    // 新增：查询下次 alarm 执行时间
+    if (request.method === 'GET' && idParam === 'next-alarm') {
+      return this.handleGetNextAlarm();
+    }
+
     if (request.method === 'GET' && !idParam) {
       return this.handleList();
     }
@@ -135,6 +140,14 @@ export class ReminderDO extends DurableObject<Env> {
   private async handleList(): Promise<Response> {
     const items = await this.getAllReminders();
     return jsonResponse({ ok: true, items });
+  }
+  private async handleGetNextAlarm(): Promise<Response> {
+    const nextAlarm = await this.ctx.storage.getAlarm(); // number | null，毫秒时间戳
+    return jsonResponse({
+      ok: true,
+      nextAlarm,
+      nextAlarmAt: nextAlarm ? new Date(nextAlarm).toISOString() : null,
+    });
   }
 
   private async handleCreate(request: Request): Promise<Response> {
