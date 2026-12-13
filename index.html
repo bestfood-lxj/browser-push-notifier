@@ -754,6 +754,8 @@
             <span id="load-status" class="badge badge-neutral badge-mono"></span>
           </div>
 
+          <span id="next-alarm" class="badge badge-neutral badge-mono">下次执行：加载中...</span>
+
           <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm">
             <span>刷新列表</span>
           </button>
@@ -901,6 +903,39 @@
       }
     }
 
+    function renderNextAlarm(text, isError = false) {
+      const el = document.getElementById('next-alarm');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError ? 'badge badge-error badge-mono' : 'badge badge-neutral badge-mono';
+    }
+
+    async function loadNextAlarm() {
+      try {
+        const res = await fetch('/api/reminders/next-alarm');
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          renderNextAlarm(data.error || '获取失败', true);
+          return;
+        }
+        if (data.nextAlarm) {
+          const time = new Date(data.nextAlarm).toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+          renderNextAlarm(`下次执行：${time}`);
+        } else {
+          renderNextAlarm('下次执行：暂无');
+        }
+      } catch (_err) {
+        renderNextAlarm('下次执行：获取失败', true);
+      }
+    }
+
     async function loadReminders() {
       setStatus('loading');
       try {
@@ -911,6 +946,7 @@
         renderReminders([]);
       }
       setStatus('loaded');
+      loadNextAlarm();
     }
 
     async function deleteReminder(id) {
