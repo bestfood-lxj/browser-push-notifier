@@ -1,0 +1,99 @@
+%% 03 前端调用流：index.html（事件 → 函数 → HTTP / DOM / 浏览器 API）
+flowchart TD
+  subgraph sg0["index.html 前端页面"]
+    direction TB
+    n0["urlBase64ToUint8Array"]
+    n1["updateSubStatus"]
+    n2["ensureSubscription"]
+    n3["setStatus"]
+    n4["renderReminders"]
+    n5["renderNextAlarm"]
+    n6["loadNextAlarm"]
+    n7["loadReminders"]
+    n8["deleteReminder"]
+    n9["updateIntervalConfigVisibility"]
+    n10["showError"]
+    n11["clearError"]
+    n12["resetForm"]
+    n13["startEdit"]
+    n14[/"index.html 入口"/]
+    n15{{"on:click editBtn"}}
+    n16{{"on:click delBtn"}}
+    n17{{"on:click btn-subscribe"}}
+    n18{{"on:submit reminder-form"}}
+    n19{{"on:click btn-preview-multi"}}
+  end
+  subgraph sg1["index.ts 后端 Worker + Durable Object"]
+    direction TB
+    n26["worker.fetch"]
+  end
+  subgraph sg2["HTTP 接口 /api/reminders"]
+    direction TB
+    n22(["HTTP GET /api/reminders/next-alarm"])
+    n23(["HTTP GET /api/reminders"])
+    n24(["HTTP DELETE /api/reminders/…"])
+    n25(["HTTP PUT|POST /api/reminders/{id} | /api/reminders"])
+  end
+  subgraph sg3["浏览器 API"]
+    direction TB
+    n20(["DOM API"])
+    n21(["Browser API"])
+  end
+  n1 --> n20
+  n2 --> n21
+  n2 --> n0
+  n2 --> n1
+  n3 --> n20
+  n4 --> n20
+  n4 -.-> n15
+  n15 --> n13
+  n4 -.-> n16
+  n16 --> n8
+  n5 --> n20
+  n6 --> n22
+  n22 ==> n26
+  n6 --> n5
+  n7 --> n3
+  n7 --> n23
+  n23 ==> n26
+  n7 --> n4
+  n7 --> n6
+  n8 --> n24
+  n24 ==> n26
+  n8 --> n10
+  n8 --> n20
+  n8 --> n12
+  n8 --> n7
+  n14 --> n20
+  n14 -.-> n17
+  n17 --> n2
+  n17 --> n10
+  n9 --> n20
+  n14 --> n9
+  n14 -.-> n18
+  n18 --> n2
+  n18 --> n10
+  n18 --> n20
+  n18 --> n25
+  n25 ==> n26
+  n18 --> n12
+  n18 --> n7
+  n14 --> n7
+  n10 --> n20
+  n11 --> n10
+  n12 --> n20
+  n12 --> n11
+  n12 --> n9
+  n13 --> n20
+  n13 --> n11
+  n13 --> n9
+  n13 --> n21
+  n14 -.-> n19
+  n19 --> n20
+  classDef handlerC fill:#fde68a,stroke:#b45309,color:#111
+  class n15,n16,n17,n18,n19 handlerC
+  classDef extC fill:#e0e7ff,stroke:#4338ca,color:#111
+  class n20,n21,n22,n23,n24,n25 extC
+  classDef moduleC fill:#fecdd3,stroke:#be123c,color:#111
+  class n14 moduleC
+  %% 图例：实线 = 直接调用；虚线 = 注册回调/UI 操作；粗线 = HTTP 请求

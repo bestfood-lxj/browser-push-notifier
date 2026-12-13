@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目调用关系图</title>
+<style>
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 0; padding: 24px; background: #0b0d12; color: #e5e7eb; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 36px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+  .desc { color: #94a3b8; font-size: 13px; margin: 4px 0 12px; }
+  .box { background: #fff; border-radius: 12px; padding: 16px; overflow-x: auto; }
+</style></head><body>
+<h1>项目调用关系图</h1>
+<p class="desc">由静态分析生成。图例：实线 = 直接调用；虚线 = 注册回调或 UI 操作；粗线 = HTTP 请求。</p>
+<div id="root"></div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', flowchart: { htmlLabels: true, curve: 'basis' } });
+  const charts = [
+    ['01 模块架构总览', '01-architecture.mmd'],
+    ['02 后端调用流（index.ts）', '02-backend-call-flow.mmd'],
+    ['03 前端调用流（index.html）', '03-frontend-call-flow.mmd'],
+    ['04 测试调用流', '04-test-flow.mmd'],
+    ['05 全局调用图（大）', '05-full-graph.mmd'],
+  ];
+  const root = document.getElementById('root');
+  for (const [title, file] of charts) {
+    const h = document.createElement('h2'); h.textContent = title; root.appendChild(h);
+    const box = document.createElement('div'); box.className = 'box'; root.appendChild(box);
+    const src = await (await fetch(file)).text();
+    const { svg } = await mermaid.render('c' + Math.random().toString(36).slice(2), src);
+    box.innerHTML = svg;
+  }
+</script>
+</body></html>

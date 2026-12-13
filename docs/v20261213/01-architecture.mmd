@@ -1,0 +1,25 @@
+%% 01 模块架构总览（按文件与外部依赖分类聚合，数字为调用边条数）
+flowchart LR
+  G0["index.html 前端页面<br/>19 个函数/用例"]
+  G1["index.ts 后端 Worker + Durable Object<br/>14 个函数/用例"]
+  G2["api_test.ts API 测试<br/>28 个函数/用例"]
+  G3["e2e_spec.ts 端到端测试<br/>4 个函数/用例"]
+  G4(["Durable Object 存储"])
+  G5(["外部服务 / 运行时"])
+  G6(["Playwright 操作"])
+  G7(["浏览器 API"])
+  G8(["HTTP 接口 /api/reminders"])
+  G1 -->|12| G4
+  G1 -->|3| G5
+  G2 -->|14| G1
+  G2 -->|1| G4
+  G3 -->|1| G5
+  G3 -->|30| G6
+  G6 -->|15| G0
+  G0 -->|14| G7
+  G0 -->|4| G8
+  G8 -->|4| G1
+  classDef file fill:#1f2937,stroke:#9ca3af,color:#f9fafb
+  classDef ext fill:#312e81,stroke:#818cf8,color:#eef2ff
+  class G0,G1,G2,G3 file
+  class G4,G5,G6,G7,G8 ext

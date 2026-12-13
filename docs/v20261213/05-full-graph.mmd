@@ -1,0 +1,328 @@
+%% 05 全局调用图（所有模块，图较大）
+flowchart TD
+  subgraph sg0["index.html 前端页面"]
+    direction TB
+    n24["urlBase64ToUint8Array"]
+    n25["updateSubStatus"]
+    n26["ensureSubscription"]
+    n27["setStatus"]
+    n28["renderReminders"]
+    n29["renderNextAlarm"]
+    n30["loadNextAlarm"]
+    n31["loadReminders"]
+    n32["deleteReminder"]
+    n33["updateIntervalConfigVisibility"]
+    n34["showError"]
+    n35["clearError"]
+    n36["resetForm"]
+    n37["startEdit"]
+    n87[/"index.html 入口"/]
+    n90{{"on:click editBtn"}}
+    n91{{"on:click delBtn"}}
+    n95{{"on:click btn-subscribe"}}
+    n96{{"on:submit reminder-form"}}
+    n98{{"on:click btn-preview-multi"}}
+  end
+  subgraph sg1["index.ts 后端 Worker + Durable Object"]
+    direction TB
+    n0["jsonResponse"]
+    n1["isAuthorized"]
+    n2["worker.fetch"]
+    n3["ReminderDO.fetch"]
+    n4["ReminderDO.getAllReminders"]
+    n5["ReminderDO.getNextDueTime"]
+    n6["ReminderDO.rescheduleAlarm"]
+    n7["ReminderDO.purgeExpiredSubscription"]
+    n8["ReminderDO.handleList"]
+    n9["ReminderDO.handleGetNextAlarm"]
+    n10["ReminderDO.handleCreate"]
+    n11["ReminderDO.handleUpdate"]
+    n12["ReminderDO.handleDelete"]
+    n13["ReminderDO.alarm"]
+  end
+  subgraph sg2["api_test.ts API 测试"]
+    direction TB
+    n14["MockStorage.list"]
+    n15["MockStorage.put"]
+    n16["MockStorage.get"]
+    n17["MockStorage.delete"]
+    n18["MockStorage.setAlarm"]
+    n19["MockStorage.deleteAlarm"]
+    n20["MockStorage.getAlarm"]
+    n21["createReminder"]
+    n22["makeRequest"]
+    n48[/"api_test.ts 入口"/]
+    n49>"hook: beforeEach"]
+    n50[["describe: API Integration (@cloudflare/vitest-plugin)"]]
+    n51("test: should create a reminder")
+    n52("test: should list reminders")
+    n53("test: should update a reminder")
+    n54("test: should delete a reminder")
+    n55("test: should update multiRemind sent status correctly after alarm (API)")
+    n56[["describe: 鉴权 401"]]
+    n57>"hook: beforeEach"]
+    n58("test: 缺少 Authorization 头时返回 401")
+    n59("test: Token 错误时返回 401")
+    n60("test: Token 正确时放行")
+    n61[["describe: 参数校验 400"]]
+    n62("test(each)")
+    n63[["describe: 提醒不存在 404"]]
+    n64("test: 更新不存在的提醒时返回 404")
+    n65("test: 删除不存在的提醒时返回 404")
+    n66[["describe: 方法不允许 405"]]
+    n67("test(each)")
+  end
+  subgraph sg3["e2e_spec.ts 端到端测试"]
+    direction TB
+    n23["waitForApiReady"]
+    n68[/"e2e_spec.ts 入口"/]
+    n69("test: 用户可以添加、编辑、删除提醒，并可刷新列表")
+    n79("test: 多次提醒配置（区间均分）端到端流程")
+    n84("test: 多次提醒配置（指定天数）端到端流程")
+  end
+  subgraph sg4["Durable Object 存储"]
+    direction TB
+    n38(["DO Storage.list"])
+    n39(["DO Storage.deleteAlarm"])
+    n40(["DO Storage.setAlarm"])
+    n41(["DO Storage.put"])
+    n42(["DO Storage.delete"])
+    n43(["DO Storage.getAlarm"])
+    n45(["DO Storage.get"])
+  end
+  subgraph sg5["HTTP 接口 /api/reminders"]
+    direction TB
+    n92(["HTTP GET /api/reminders/next-alarm"])
+    n93(["HTTP GET /api/reminders"])
+    n94(["HTTP DELETE /api/reminders/…"])
+    n97(["HTTP PUT|POST /api/reminders/{id} | /api/reminders"])
+  end
+  subgraph sg6["Playwright 操作"]
+    direction TB
+    n70(["UI 打开 http://localhost:5173/"])
+    n71(["UI click #35;btn-subscribe"])
+    n72(["UI fill #35;remind-at"])
+    n73(["UI fill #35;remind-title"])
+    n74(["UI fill #35;remind-content"])
+    n75(["UI click #35;btn-submit"])
+    n76(["UI click #35;btn-refresh"])
+    n77(["UI click [button #quot;修改#quot;]"])
+    n78(["UI click [button #quot;删除#quot;]"])
+    n80(["UI check [radio #quot;区间均分#quot;]"])
+    n81(["UI fill #35;interval-start-at"])
+    n82(["UI fill #35;interval-count"])
+    n83(["UI click #35;btn-preview-multi"])
+    n85(["UI check [radio #quot;指定天数#quot;]"])
+    n86(["UI fill #35;fixed-days"])
+  end
+  subgraph sg7["外部服务 / 运行时"]
+    direction TB
+    n44(["crypto.randomUUID"])
+    n46(["web-push buildPushPayload"])
+    n47(["fetch"])
+  end
+  subgraph sg8["浏览器 API"]
+    direction TB
+    n88(["DOM API"])
+    n89(["Browser API"])
+  end
+  n2 --> n1
+  n2 --> n0
+  n2 --> n3
+  n3 --> n9
+  n3 --> n8
+  n3 --> n10
+  n3 --> n11
+  n3 --> n12
+  n3 --> n0
+  n4 --> n38
+  n6 --> n4
+  n6 --> n5
+  n6 --> n39
+  n6 --> n40
+  n7 --> n4
+  n7 --> n41
+  n7 --> n42
+  n8 --> n4
+  n8 --> n0
+  n9 --> n43
+  n9 --> n0
+  n10 --> n0
+  n10 --> n44
+  n10 --> n41
+  n10 --> n6
+  n11 --> n45
+  n11 --> n0
+  n11 --> n41
+  n11 --> n6
+  n12 --> n45
+  n12 --> n0
+  n12 --> n42
+  n12 --> n6
+  n13 --> n4
+  n13 --> n46
+  n13 --> n47
+  n13 --> n7
+  n13 --> n41
+  n13 --> n6
+  n48 -.-> n49
+  n49 --> n3
+  n21 --> n2
+  n48 -.-> n50
+  n50 -.-> n51
+  n51 --> n21
+  n50 -.-> n52
+  n52 --> n21
+  n52 --> n2
+  n50 -.-> n53
+  n53 --> n21
+  n53 --> n2
+  n50 -.-> n54
+  n54 --> n21
+  n54 --> n2
+  n50 -.-> n55
+  n55 --> n2
+  n55 --> n13
+  n55 --> n41
+  n48 -.-> n56
+  n56 -.-> n57
+  n56 -.-> n58
+  n58 --> n2
+  n58 --> n22
+  n56 -.-> n59
+  n59 --> n22
+  n59 --> n2
+  n56 -.-> n60
+  n60 --> n22
+  n60 --> n2
+  n48 -.-> n61
+  n61 -.-> n62
+  n62 --> n2
+  n62 --> n22
+  n48 -.-> n63
+  n63 -.-> n64
+  n64 --> n22
+  n64 --> n2
+  n63 -.-> n65
+  n65 --> n2
+  n65 --> n22
+  n48 -.-> n66
+  n66 -.-> n67
+  n67 --> n2
+  n67 --> n22
+  n23 --> n47
+  n68 -.-> n69
+  n69 --> n23
+  n69 --> n70
+  n70 -.-> n87
+  n69 --> n71
+  n71 -.-> n87
+  n69 --> n72
+  n72 -.-> n87
+  n69 --> n73
+  n73 -.-> n87
+  n69 --> n74
+  n74 -.-> n87
+  n69 --> n75
+  n75 -.-> n87
+  n69 --> n76
+  n76 -.-> n87
+  n69 --> n77
+  n77 -.-> n87
+  n69 --> n78
+  n78 -.-> n87
+  n68 -.-> n79
+  n79 --> n23
+  n79 --> n70
+  n79 --> n72
+  n79 --> n73
+  n79 --> n74
+  n79 --> n80
+  n80 -.-> n87
+  n79 --> n81
+  n81 -.-> n87
+  n79 --> n82
+  n82 -.-> n87
+  n79 --> n83
+  n83 -.-> n87
+  n79 --> n75
+  n79 --> n77
+  n79 --> n78
+  n68 -.-> n84
+  n84 --> n23
+  n84 --> n70
+  n84 --> n72
+  n84 --> n73
+  n84 --> n74
+  n84 --> n85
+  n85 -.-> n87
+  n84 --> n86
+  n86 -.-> n87
+  n84 --> n83
+  n84 --> n75
+  n84 --> n77
+  n84 --> n78
+  n25 --> n88
+  n26 --> n89
+  n26 --> n24
+  n26 --> n25
+  n27 --> n88
+  n28 --> n88
+  n28 -.-> n90
+  n90 --> n37
+  n28 -.-> n91
+  n91 --> n32
+  n29 --> n88
+  n30 --> n92
+  n92 ==> n2
+  n30 --> n29
+  n31 --> n27
+  n31 --> n93
+  n93 ==> n2
+  n31 --> n28
+  n31 --> n30
+  n32 --> n94
+  n94 ==> n2
+  n32 --> n34
+  n32 --> n88
+  n32 --> n36
+  n32 --> n31
+  n87 --> n88
+  n87 -.-> n95
+  n95 --> n26
+  n95 --> n34
+  n33 --> n88
+  n87 --> n33
+  n87 -.-> n96
+  n96 --> n26
+  n96 --> n34
+  n96 --> n88
+  n96 --> n97
+  n97 ==> n2
+  n96 --> n36
+  n96 --> n31
+  n87 --> n31
+  n34 --> n88
+  n35 --> n34
+  n36 --> n88
+  n36 --> n35
+  n36 --> n33
+  n37 --> n88
+  n37 --> n35
+  n37 --> n33
+  n37 --> n89
+  n87 -.-> n98
+  n98 --> n88
+  classDef handlerC fill:#fde68a,stroke:#b45309,color:#111
+  class n90,n91,n95,n96,n98 handlerC
+  classDef testC fill:#dcfce7,stroke:#15803d,color:#111
+  class n51,n52,n53,n54,n55,n58,n59,n60,n62,n64,n65,n67,n69,n79,n84 testC
+  classDef extC fill:#e0e7ff,stroke:#4338ca,color:#111
+  class n38,n39,n40,n41,n42,n43,n44,n45,n46,n47,n70,n71,n72,n73,n74,n75,n76,n77,n78,n80,n81,n82,n83,n85,n86,n88,n89,n92,n93,n94,n97 extC
+  classDef moduleC fill:#fecdd3,stroke:#be123c,color:#111
+  class n48,n68,n87 moduleC
+  classDef suiteC fill:#d1fae5,stroke:#047857,color:#111
+  class n50,n56,n61,n63,n66 suiteC
+  classDef hookC fill:#ede9fe,stroke:#6d28d9,color:#111
+  class n49,n57 hookC
+  %% 图例：实线 = 直接调用；虚线 = 注册回调/UI 操作；粗线 = HTTP 请求

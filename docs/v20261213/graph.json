@@ -1,0 +1,1729 @@
+{
+  "generatedAt": "2026-12-13T02:53:09.104Z",
+  "files": [
+    {
+      "file": "index.ts",
+      "layer": "backend",
+      "label": "index.ts（Worker + Durable Object）"
+    },
+    {
+      "file": "api_test.ts",
+      "layer": "test",
+      "label": "api_test.ts（单元/API 测试）"
+    },
+    {
+      "file": "e2e_spec.ts",
+      "layer": "test",
+      "label": "e2e_spec.ts（Playwright 端到端）"
+    },
+    {
+      "file": "index.html",
+      "layer": "frontend",
+      "label": "index.html（前端页面脚本）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "index.ts::jsonResponse",
+      "kind": "function",
+      "file": "index.ts",
+      "name": "jsonResponse",
+      "layer": "backend",
+      "line": 37
+    },
+    {
+      "id": "index.ts::isAuthorized",
+      "kind": "function",
+      "file": "index.ts",
+      "name": "isAuthorized",
+      "layer": "backend",
+      "line": 44
+    },
+    {
+      "id": "index.ts::worker.fetch",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "worker.fetch",
+      "layer": "backend",
+      "line": 53
+    },
+    {
+      "id": "index.ts::ReminderDO.fetch",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.fetch",
+      "layer": "backend",
+      "line": 73
+    },
+    {
+      "id": "index.ts::ReminderDO.getAllReminders",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.getAllReminders",
+      "layer": "backend",
+      "line": 101
+    },
+    {
+      "id": "index.ts::ReminderDO.getNextDueTime",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.getNextDueTime",
+      "layer": "backend",
+      "line": 106
+    },
+    {
+      "id": "index.ts::ReminderDO.rescheduleAlarm",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.rescheduleAlarm",
+      "layer": "backend",
+      "line": 117
+    },
+    {
+      "id": "index.ts::ReminderDO.purgeExpiredSubscription",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.purgeExpiredSubscription",
+      "layer": "backend",
+      "line": 134
+    },
+    {
+      "id": "index.ts::ReminderDO.handleList",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.handleList",
+      "layer": "backend",
+      "line": 152
+    },
+    {
+      "id": "index.ts::ReminderDO.handleGetNextAlarm",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.handleGetNextAlarm",
+      "layer": "backend",
+      "line": 157
+    },
+    {
+      "id": "index.ts::ReminderDO.handleCreate",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.handleCreate",
+      "layer": "backend",
+      "line": 166
+    },
+    {
+      "id": "index.ts::ReminderDO.handleUpdate",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.handleUpdate",
+      "layer": "backend",
+      "line": 209
+    },
+    {
+      "id": "index.ts::ReminderDO.handleDelete",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.handleDelete",
+      "layer": "backend",
+      "line": 258
+    },
+    {
+      "id": "index.ts::ReminderDO.alarm",
+      "kind": "method",
+      "file": "index.ts",
+      "name": "ReminderDO.alarm",
+      "layer": "backend",
+      "line": 271
+    },
+    {
+      "id": "api_test.ts::MockStorage.list",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.list",
+      "layer": "test",
+      "line": 23
+    },
+    {
+      "id": "api_test.ts::MockStorage.put",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.put",
+      "layer": "test",
+      "line": 30
+    },
+    {
+      "id": "api_test.ts::MockStorage.get",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.get",
+      "layer": "test",
+      "line": 33
+    },
+    {
+      "id": "api_test.ts::MockStorage.delete",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.delete",
+      "layer": "test",
+      "line": 36
+    },
+    {
+      "id": "api_test.ts::MockStorage.setAlarm",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.setAlarm",
+      "layer": "test",
+      "line": 39
+    },
+    {
+      "id": "api_test.ts::MockStorage.deleteAlarm",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.deleteAlarm",
+      "layer": "test",
+      "line": 42
+    },
+    {
+      "id": "api_test.ts::MockStorage.getAlarm",
+      "kind": "method",
+      "file": "api_test.ts",
+      "name": "MockStorage.getAlarm",
+      "layer": "test",
+      "line": 45
+    },
+    {
+      "id": "api_test.ts::createReminder",
+      "kind": "function",
+      "file": "api_test.ts",
+      "name": "createReminder",
+      "layer": "test",
+      "line": 78
+    },
+    {
+      "id": "api_test.ts::makeRequest",
+      "kind": "function",
+      "file": "api_test.ts",
+      "name": "makeRequest",
+      "layer": "test",
+      "line": 92
+    },
+    {
+      "id": "e2e_spec.ts::waitForApiReady",
+      "kind": "function",
+      "file": "e2e_spec.ts",
+      "name": "waitForApiReady",
+      "layer": "test",
+      "line": 4
+    },
+    {
+      "id": "index.html::urlBase64ToUint8Array",
+      "kind": "function",
+      "file": "index.html",
+      "name": "urlBase64ToUint8Array",
+      "layer": "frontend",
+      "line": 5
+    },
+    {
+      "id": "index.html::updateSubStatus",
+      "kind": "function",
+      "file": "index.html",
+      "name": "updateSubStatus",
+      "layer": "frontend",
+      "line": 16
+    },
+    {
+      "id": "index.html::ensureSubscription",
+      "kind": "function",
+      "file": "index.html",
+      "name": "ensureSubscription",
+      "layer": "frontend",
+      "line": 28
+    },
+    {
+      "id": "index.html::setStatus",
+      "kind": "function",
+      "file": "index.html",
+      "name": "setStatus",
+      "layer": "frontend",
+      "line": 47
+    },
+    {
+      "id": "index.html::renderReminders",
+      "kind": "function",
+      "file": "index.html",
+      "name": "renderReminders",
+      "layer": "frontend",
+      "line": 54
+    },
+    {
+      "id": "index.html::renderNextAlarm",
+      "kind": "function",
+      "file": "index.html",
+      "name": "renderNextAlarm",
+      "layer": "frontend",
+      "line": 137
+    },
+    {
+      "id": "index.html::loadNextAlarm",
+      "kind": "function",
+      "file": "index.html",
+      "name": "loadNextAlarm",
+      "layer": "frontend",
+      "line": 144
+    },
+    {
+      "id": "index.html::loadReminders",
+      "kind": "function",
+      "file": "index.html",
+      "name": "loadReminders",
+      "layer": "frontend",
+      "line": 170
+    },
+    {
+      "id": "index.html::deleteReminder",
+      "kind": "function",
+      "file": "index.html",
+      "name": "deleteReminder",
+      "layer": "frontend",
+      "line": 183
+    },
+    {
+      "id": "index.html::updateIntervalConfigVisibility",
+      "kind": "function",
+      "file": "index.html",
+      "name": "updateIntervalConfigVisibility",
+      "layer": "frontend",
+      "line": 210
+    },
+    {
+      "id": "index.html::showError",
+      "kind": "function",
+      "file": "index.html",
+      "name": "showError",
+      "layer": "frontend",
+      "line": 311
+    },
+    {
+      "id": "index.html::clearError",
+      "kind": "function",
+      "file": "index.html",
+      "name": "clearError",
+      "layer": "frontend",
+      "line": 324
+    },
+    {
+      "id": "index.html::resetForm",
+      "kind": "function",
+      "file": "index.html",
+      "name": "resetForm",
+      "layer": "frontend",
+      "line": 328
+    },
+    {
+      "id": "index.html::startEdit",
+      "kind": "function",
+      "file": "index.html",
+      "name": "startEdit",
+      "layer": "frontend",
+      "line": 339
+    },
+    {
+      "id": "index.ts::<module>",
+      "kind": "module",
+      "file": "index.ts",
+      "name": "<module>",
+      "layer": "backend"
+    },
+    {
+      "id": "EXT|DO Storage.list",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.list",
+      "label": "DO Storage.list"
+    },
+    {
+      "id": "EXT|DO Storage.deleteAlarm",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.deleteAlarm",
+      "label": "DO Storage.deleteAlarm"
+    },
+    {
+      "id": "EXT|DO Storage.setAlarm",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.setAlarm",
+      "label": "DO Storage.setAlarm"
+    },
+    {
+      "id": "EXT|DO Storage.put",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.put",
+      "label": "DO Storage.put"
+    },
+    {
+      "id": "EXT|DO Storage.delete",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.delete",
+      "label": "DO Storage.delete"
+    },
+    {
+      "id": "EXT|DO Storage.getAlarm",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.getAlarm",
+      "label": "DO Storage.getAlarm"
+    },
+    {
+      "id": "EXT|crypto.randomUUID",
+      "kind": "ext",
+      "file": null,
+      "name": "crypto.randomUUID",
+      "label": "crypto.randomUUID"
+    },
+    {
+      "id": "EXT|DO Storage.get",
+      "kind": "ext",
+      "file": null,
+      "name": "DO Storage.get",
+      "label": "DO Storage.get"
+    },
+    {
+      "id": "EXT|web-push buildPushPayload",
+      "kind": "ext",
+      "file": null,
+      "name": "web-push buildPushPayload",
+      "label": "web-push buildPushPayload"
+    },
+    {
+      "id": "EXT|fetch",
+      "kind": "ext",
+      "file": null,
+      "name": "fetch",
+      "label": "fetch"
+    },
+    {
+      "id": "api_test.ts::<module>",
+      "kind": "module",
+      "file": "api_test.ts",
+      "name": "<module>",
+      "layer": "test"
+    },
+    {
+      "id": "api_test.ts::hook: beforeEach@L50",
+      "kind": "hook",
+      "file": "api_test.ts",
+      "name": "hook: beforeEach",
+      "layer": "test",
+      "line": 50
+    },
+    {
+      "id": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "kind": "suite",
+      "file": "api_test.ts",
+      "name": "describe: API Integration (@cloudflare/vitest-plugin)",
+      "layer": "test",
+      "line": 100
+    },
+    {
+      "id": "api_test.ts::test: should create a reminder@L103",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: should create a reminder",
+      "layer": "test",
+      "line": 103
+    },
+    {
+      "id": "api_test.ts::test: should list reminders@L111",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: should list reminders",
+      "layer": "test",
+      "line": 111
+    },
+    {
+      "id": "api_test.ts::test: should update a reminder@L126",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: should update a reminder",
+      "layer": "test",
+      "line": 126
+    },
+    {
+      "id": "api_test.ts::test: should delete a reminder@L143",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: should delete a reminder",
+      "layer": "test",
+      "line": 143
+    },
+    {
+      "id": "api_test.ts::test: should update multiRemind sent status correctly after alarm (API)@L157",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: should update multiRemind sent status correctly after alarm (API)",
+      "layer": "test",
+      "line": 157
+    },
+    {
+      "id": "api_test.ts::describe: 鉴权 401@L214",
+      "kind": "suite",
+      "file": "api_test.ts",
+      "name": "describe: 鉴权 401",
+      "layer": "test",
+      "line": 214
+    },
+    {
+      "id": "api_test.ts::hook: beforeEach@L217",
+      "kind": "hook",
+      "file": "api_test.ts",
+      "name": "hook: beforeEach",
+      "layer": "test",
+      "line": 217
+    },
+    {
+      "id": "api_test.ts::test: 缺少 Authorization 头时返回 401@L222",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: 缺少 Authorization 头时返回 401",
+      "layer": "test",
+      "line": 222
+    },
+    {
+      "id": "api_test.ts::test: Token 错误时返回 401@L230",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: Token 错误时返回 401",
+      "layer": "test",
+      "line": 230
+    },
+    {
+      "id": "api_test.ts::test: Token 正确时放行@L238",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: Token 正确时放行",
+      "layer": "test",
+      "line": 238
+    },
+    {
+      "id": "api_test.ts::describe: 参数校验 400@L245",
+      "kind": "suite",
+      "file": "api_test.ts",
+      "name": "describe: 参数校验 400",
+      "layer": "test",
+      "line": 245
+    },
+    {
+      "id": "api_test.ts::test(each)@L246",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test(each)",
+      "layer": "test",
+      "line": 246
+    },
+    {
+      "id": "api_test.ts::describe: 提醒不存在 404@L262",
+      "kind": "suite",
+      "file": "api_test.ts",
+      "name": "describe: 提醒不存在 404",
+      "layer": "test",
+      "line": 262
+    },
+    {
+      "id": "api_test.ts::test: 更新不存在的提醒时返回 404@L263",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: 更新不存在的提醒时返回 404",
+      "layer": "test",
+      "line": 263
+    },
+    {
+      "id": "api_test.ts::test: 删除不存在的提醒时返回 404@L272",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test: 删除不存在的提醒时返回 404",
+      "layer": "test",
+      "line": 272
+    },
+    {
+      "id": "api_test.ts::describe: 方法不允许 405@L281",
+      "kind": "suite",
+      "file": "api_test.ts",
+      "name": "describe: 方法不允许 405",
+      "layer": "test",
+      "line": 281
+    },
+    {
+      "id": "api_test.ts::test(each)@L288",
+      "kind": "test",
+      "file": "api_test.ts",
+      "name": "test(each)",
+      "layer": "test",
+      "line": 288
+    },
+    {
+      "id": "e2e_spec.ts::<module>",
+      "kind": "module",
+      "file": "e2e_spec.ts",
+      "name": "<module>",
+      "layer": "test"
+    },
+    {
+      "id": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "kind": "test",
+      "file": "e2e_spec.ts",
+      "name": "test: 用户可以添加、编辑、删除提醒，并可刷新列表",
+      "layer": "test",
+      "line": 32
+    },
+    {
+      "id": "EXT|UI 打开 http://localhost:5173/",
+      "kind": "ext",
+      "file": null,
+      "name": "UI 打开 http://localhost:5173/",
+      "label": "UI 打开 http://localhost:5173/"
+    },
+    {
+      "id": "EXT|UI click #btn-subscribe",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click #btn-subscribe",
+      "label": "UI click #btn-subscribe"
+    },
+    {
+      "id": "EXT|UI fill #remind-at",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #remind-at",
+      "label": "UI fill #remind-at"
+    },
+    {
+      "id": "EXT|UI fill #remind-title",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #remind-title",
+      "label": "UI fill #remind-title"
+    },
+    {
+      "id": "EXT|UI fill #remind-content",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #remind-content",
+      "label": "UI fill #remind-content"
+    },
+    {
+      "id": "EXT|UI click #btn-submit",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click #btn-submit",
+      "label": "UI click #btn-submit"
+    },
+    {
+      "id": "EXT|UI click #btn-refresh",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click #btn-refresh",
+      "label": "UI click #btn-refresh"
+    },
+    {
+      "id": "EXT|UI click [button \"修改\"]",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click [button \"修改\"]",
+      "label": "UI click [button \"修改\"]"
+    },
+    {
+      "id": "EXT|UI click [button \"删除\"]",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click [button \"删除\"]",
+      "label": "UI click [button \"删除\"]"
+    },
+    {
+      "id": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "kind": "test",
+      "file": "e2e_spec.ts",
+      "name": "test: 多次提醒配置（区间均分）端到端流程",
+      "layer": "test",
+      "line": 83
+    },
+    {
+      "id": "EXT|UI check [radio \"区间均分\"]",
+      "kind": "ext",
+      "file": null,
+      "name": "UI check [radio \"区间均分\"]",
+      "label": "UI check [radio \"区间均分\"]"
+    },
+    {
+      "id": "EXT|UI fill #interval-start-at",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #interval-start-at",
+      "label": "UI fill #interval-start-at"
+    },
+    {
+      "id": "EXT|UI fill #interval-count",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #interval-count",
+      "label": "UI fill #interval-count"
+    },
+    {
+      "id": "EXT|UI click #btn-preview-multi",
+      "kind": "ext",
+      "file": null,
+      "name": "UI click #btn-preview-multi",
+      "label": "UI click #btn-preview-multi"
+    },
+    {
+      "id": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "kind": "test",
+      "file": "e2e_spec.ts",
+      "name": "test: 多次提醒配置（指定天数）端到端流程",
+      "layer": "test",
+      "line": 118
+    },
+    {
+      "id": "EXT|UI check [radio \"指定天数\"]",
+      "kind": "ext",
+      "file": null,
+      "name": "UI check [radio \"指定天数\"]",
+      "label": "UI check [radio \"指定天数\"]"
+    },
+    {
+      "id": "EXT|UI fill #fixed-days",
+      "kind": "ext",
+      "file": null,
+      "name": "UI fill #fixed-days",
+      "label": "UI fill #fixed-days"
+    },
+    {
+      "id": "index.html::<module>",
+      "kind": "module",
+      "file": "index.html",
+      "name": "<module>",
+      "layer": "frontend"
+    },
+    {
+      "id": "EXT|DOM API",
+      "kind": "ext",
+      "file": null,
+      "name": "DOM API",
+      "label": "DOM API"
+    },
+    {
+      "id": "EXT|Browser API",
+      "kind": "ext",
+      "file": null,
+      "name": "Browser API",
+      "label": "Browser API"
+    },
+    {
+      "id": "index.html::on:click editBtn@L119",
+      "kind": "handler",
+      "file": "index.html",
+      "name": "on:click editBtn",
+      "layer": "frontend",
+      "line": 119
+    },
+    {
+      "id": "index.html::on:click delBtn@L125",
+      "kind": "handler",
+      "file": "index.html",
+      "name": "on:click delBtn",
+      "layer": "frontend",
+      "line": 125
+    },
+    {
+      "id": "EXT|HTTP GET /api/reminders/next-alarm",
+      "kind": "ext",
+      "file": null,
+      "name": "HTTP GET /api/reminders/next-alarm",
+      "label": "HTTP GET /api/reminders/next-alarm"
+    },
+    {
+      "id": "EXT|HTTP GET /api/reminders",
+      "kind": "ext",
+      "file": null,
+      "name": "HTTP GET /api/reminders",
+      "label": "HTTP GET /api/reminders"
+    },
+    {
+      "id": "EXT|HTTP DELETE /api/reminders/…",
+      "kind": "ext",
+      "file": null,
+      "name": "HTTP DELETE /api/reminders/…",
+      "label": "HTTP DELETE /api/reminders/…"
+    },
+    {
+      "id": "index.html::on:click btn-subscribe@L198",
+      "kind": "handler",
+      "file": "index.html",
+      "name": "on:click btn-subscribe",
+      "layer": "frontend",
+      "line": 198
+    },
+    {
+      "id": "index.html::on:submit reminder-form@L224",
+      "kind": "handler",
+      "file": "index.html",
+      "name": "on:submit reminder-form",
+      "layer": "frontend",
+      "line": 224
+    },
+    {
+      "id": "EXT|HTTP PUT|POST /api/reminders/{id} | /api/reminders",
+      "kind": "ext",
+      "file": null,
+      "name": "HTTP PUT|POST /api/reminders/{id} | /api/reminders",
+      "label": "HTTP PUT|POST /api/reminders/{id} | /api/reminders"
+    },
+    {
+      "id": "index.html::on:click btn-preview-multi@L370",
+      "kind": "handler",
+      "file": "index.html",
+      "name": "on:click btn-preview-multi",
+      "layer": "frontend",
+      "line": 370
+    }
+  ],
+  "edges": [
+    {
+      "from": "index.ts::worker.fetch",
+      "to": "index.ts::isAuthorized",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::worker.fetch",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::worker.fetch",
+      "to": "index.ts::ReminderDO.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::ReminderDO.handleGetNextAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::ReminderDO.handleList",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::ReminderDO.handleCreate",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::ReminderDO.handleUpdate",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::ReminderDO.handleDelete",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.fetch",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.getAllReminders",
+      "to": "EXT|DO Storage.list",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.rescheduleAlarm",
+      "to": "index.ts::ReminderDO.getAllReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.rescheduleAlarm",
+      "to": "index.ts::ReminderDO.getNextDueTime",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.rescheduleAlarm",
+      "to": "EXT|DO Storage.deleteAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.rescheduleAlarm",
+      "to": "EXT|DO Storage.setAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.purgeExpiredSubscription",
+      "to": "index.ts::ReminderDO.getAllReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.purgeExpiredSubscription",
+      "to": "EXT|DO Storage.put",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.purgeExpiredSubscription",
+      "to": "EXT|DO Storage.delete",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleList",
+      "to": "index.ts::ReminderDO.getAllReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleList",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleGetNextAlarm",
+      "to": "EXT|DO Storage.getAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleGetNextAlarm",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleCreate",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleCreate",
+      "to": "EXT|crypto.randomUUID",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleCreate",
+      "to": "EXT|DO Storage.put",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleCreate",
+      "to": "index.ts::ReminderDO.rescheduleAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleUpdate",
+      "to": "EXT|DO Storage.get",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleUpdate",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleUpdate",
+      "to": "EXT|DO Storage.put",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleUpdate",
+      "to": "index.ts::ReminderDO.rescheduleAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleDelete",
+      "to": "EXT|DO Storage.get",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleDelete",
+      "to": "index.ts::jsonResponse",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleDelete",
+      "to": "EXT|DO Storage.delete",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.handleDelete",
+      "to": "index.ts::ReminderDO.rescheduleAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "index.ts::ReminderDO.getAllReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "EXT|web-push buildPushPayload",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "EXT|fetch",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "index.ts::ReminderDO.purgeExpiredSubscription",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "EXT|DO Storage.put",
+      "kind": "call"
+    },
+    {
+      "from": "index.ts::ReminderDO.alarm",
+      "to": "index.ts::ReminderDO.rescheduleAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::hook: beforeEach@L50",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::hook: beforeEach@L50",
+      "to": "index.ts::ReminderDO.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::createReminder",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "to": "api_test.ts::test: should create a reminder@L103",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: should create a reminder@L103",
+      "to": "api_test.ts::createReminder",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "to": "api_test.ts::test: should list reminders@L111",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: should list reminders@L111",
+      "to": "api_test.ts::createReminder",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: should list reminders@L111",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "to": "api_test.ts::test: should update a reminder@L126",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: should update a reminder@L126",
+      "to": "api_test.ts::createReminder",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: should update a reminder@L126",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "to": "api_test.ts::test: should delete a reminder@L143",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: should delete a reminder@L143",
+      "to": "api_test.ts::createReminder",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: should delete a reminder@L143",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: API Integration (@cloudflare/vitest-plugin)@L100",
+      "to": "api_test.ts::test: should update multiRemind sent status correctly after alarm (API)@L157",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: should update multiRemind sent status correctly after alarm (API)@L157",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: should update multiRemind sent status correctly after alarm (API)@L157",
+      "to": "index.ts::ReminderDO.alarm",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: should update multiRemind sent status correctly after alarm (API)@L157",
+      "to": "EXT|DO Storage.put",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::describe: 鉴权 401@L214",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: 鉴权 401@L214",
+      "to": "api_test.ts::hook: beforeEach@L217",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: 鉴权 401@L214",
+      "to": "api_test.ts::test: 缺少 Authorization 头时返回 401@L222",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: 缺少 Authorization 头时返回 401@L222",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: 缺少 Authorization 头时返回 401@L222",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: 鉴权 401@L214",
+      "to": "api_test.ts::test: Token 错误时返回 401@L230",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: Token 错误时返回 401@L230",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: Token 错误时返回 401@L230",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: 鉴权 401@L214",
+      "to": "api_test.ts::test: Token 正确时放行@L238",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: Token 正确时放行@L238",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: Token 正确时放行@L238",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::describe: 参数校验 400@L245",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: 参数校验 400@L245",
+      "to": "api_test.ts::test(each)@L246",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test(each)@L246",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test(each)@L246",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::describe: 提醒不存在 404@L262",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: 提醒不存在 404@L262",
+      "to": "api_test.ts::test: 更新不存在的提醒时返回 404@L263",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: 更新不存在的提醒时返回 404@L263",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: 更新不存在的提醒时返回 404@L263",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::describe: 提醒不存在 404@L262",
+      "to": "api_test.ts::test: 删除不存在的提醒时返回 404@L272",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test: 删除不存在的提醒时返回 404@L272",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test: 删除不存在的提醒时返回 404@L272",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::<module>",
+      "to": "api_test.ts::describe: 方法不允许 405@L281",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::describe: 方法不允许 405@L281",
+      "to": "api_test.ts::test(each)@L288",
+      "kind": "register"
+    },
+    {
+      "from": "api_test.ts::test(each)@L288",
+      "to": "index.ts::worker.fetch",
+      "kind": "call"
+    },
+    {
+      "from": "api_test.ts::test(each)@L288",
+      "to": "api_test.ts::makeRequest",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::waitForApiReady",
+      "to": "EXT|fetch",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::<module>",
+      "to": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "kind": "register"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "e2e_spec.ts::waitForApiReady",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI 打开 http://localhost:5173/",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI 打开 http://localhost:5173/",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI click #btn-subscribe",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click #btn-subscribe",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI fill #remind-at",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #remind-at",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI fill #remind-title",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #remind-title",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI fill #remind-content",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #remind-content",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI click #btn-submit",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click #btn-submit",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI click #btn-refresh",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click #btn-refresh",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI click [button \"修改\"]",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click [button \"修改\"]",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 用户可以添加、编辑、删除提醒，并可刷新列表@L32",
+      "to": "EXT|UI click [button \"删除\"]",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click [button \"删除\"]",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::<module>",
+      "to": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "kind": "register"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "e2e_spec.ts::waitForApiReady",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI 打开 http://localhost:5173/",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI fill #remind-at",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI fill #remind-title",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI fill #remind-content",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI check [radio \"区间均分\"]",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI check [radio \"区间均分\"]",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI fill #interval-start-at",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #interval-start-at",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI fill #interval-count",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #interval-count",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI click #btn-preview-multi",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI click #btn-preview-multi",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI click #btn-submit",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI click [button \"修改\"]",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（区间均分）端到端流程@L83",
+      "to": "EXT|UI click [button \"删除\"]",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::<module>",
+      "to": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "kind": "register"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "e2e_spec.ts::waitForApiReady",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI 打开 http://localhost:5173/",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI fill #remind-at",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI fill #remind-title",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI fill #remind-content",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI check [radio \"指定天数\"]",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI check [radio \"指定天数\"]",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI fill #fixed-days",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|UI fill #fixed-days",
+      "to": "index.html::<module>",
+      "kind": "ui"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI click #btn-preview-multi",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI click #btn-submit",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI click [button \"修改\"]",
+      "kind": "call"
+    },
+    {
+      "from": "e2e_spec.ts::test: 多次提醒配置（指定天数）端到端流程@L118",
+      "to": "EXT|UI click [button \"删除\"]",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::updateSubStatus",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::ensureSubscription",
+      "to": "EXT|Browser API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::ensureSubscription",
+      "to": "index.html::urlBase64ToUint8Array",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::ensureSubscription",
+      "to": "index.html::updateSubStatus",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::setStatus",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::renderReminders",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::renderReminders",
+      "to": "index.html::on:click editBtn@L119",
+      "kind": "register"
+    },
+    {
+      "from": "index.html::on:click editBtn@L119",
+      "to": "index.html::startEdit",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::renderReminders",
+      "to": "index.html::on:click delBtn@L125",
+      "kind": "register"
+    },
+    {
+      "from": "index.html::on:click delBtn@L125",
+      "to": "index.html::deleteReminder",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::renderNextAlarm",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::loadNextAlarm",
+      "to": "EXT|HTTP GET /api/reminders/next-alarm",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|HTTP GET /api/reminders/next-alarm",
+      "to": "index.ts::worker.fetch",
+      "kind": "http"
+    },
+    {
+      "from": "index.html::loadNextAlarm",
+      "to": "index.html::renderNextAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::loadReminders",
+      "to": "index.html::setStatus",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::loadReminders",
+      "to": "EXT|HTTP GET /api/reminders",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|HTTP GET /api/reminders",
+      "to": "index.ts::worker.fetch",
+      "kind": "http"
+    },
+    {
+      "from": "index.html::loadReminders",
+      "to": "index.html::renderReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::loadReminders",
+      "to": "index.html::loadNextAlarm",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::deleteReminder",
+      "to": "EXT|HTTP DELETE /api/reminders/…",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|HTTP DELETE /api/reminders/…",
+      "to": "index.ts::worker.fetch",
+      "kind": "http"
+    },
+    {
+      "from": "index.html::deleteReminder",
+      "to": "index.html::showError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::deleteReminder",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::deleteReminder",
+      "to": "index.html::resetForm",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::deleteReminder",
+      "to": "index.html::loadReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "index.html::on:click btn-subscribe@L198",
+      "kind": "register"
+    },
+    {
+      "from": "index.html::on:click btn-subscribe@L198",
+      "to": "index.html::ensureSubscription",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::on:click btn-subscribe@L198",
+      "to": "index.html::showError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::updateIntervalConfigVisibility",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "index.html::updateIntervalConfigVisibility",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "index.html::on:submit reminder-form@L224",
+      "kind": "register"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "index.html::ensureSubscription",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "index.html::showError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "EXT|HTTP PUT|POST /api/reminders/{id} | /api/reminders",
+      "kind": "call"
+    },
+    {
+      "from": "EXT|HTTP PUT|POST /api/reminders/{id} | /api/reminders",
+      "to": "index.ts::worker.fetch",
+      "kind": "http"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "index.html::resetForm",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::on:submit reminder-form@L224",
+      "to": "index.html::loadReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "index.html::loadReminders",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::showError",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::clearError",
+      "to": "index.html::showError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::resetForm",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::resetForm",
+      "to": "index.html::clearError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::resetForm",
+      "to": "index.html::updateIntervalConfigVisibility",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::startEdit",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::startEdit",
+      "to": "index.html::clearError",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::startEdit",
+      "to": "index.html::updateIntervalConfigVisibility",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::startEdit",
+      "to": "EXT|Browser API",
+      "kind": "call"
+    },
+    {
+      "from": "index.html::<module>",
+      "to": "index.html::on:click btn-preview-multi@L370",
+      "kind": "register"
+    },
+    {
+      "from": "index.html::on:click btn-preview-multi@L370",
+      "to": "EXT|DOM API",
+      "kind": "call"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+%% 04 测试调用流：api_test / e2e_spec 覆盖的后端与前端入口
+flowchart TD
+  subgraph sg0["index.ts 后端 Worker + Durable Object"]
+    direction TB
+    n51["ReminderDO.fetch"]
+    n52["worker.fetch"]
+    n53["ReminderDO.alarm"]
+  end
+  subgraph sg1["api_test.ts API 测试"]
+    direction TB
+    n0["MockStorage.list"]
+    n1["MockStorage.put"]
+    n2["MockStorage.get"]
+    n3["MockStorage.delete"]
+    n4["MockStorage.setAlarm"]
+    n5["MockStorage.deleteAlarm"]
+    n6["MockStorage.getAlarm"]
+    n7["createReminder"]
+    n8["makeRequest"]
+    n10[/"api_test.ts 入口"/]
+    n11>"hook: beforeEach"]
+    n12[["describe: API Integration (@cloudflare/vitest-plugin)"]]
+    n13("test: should create a reminder")
+    n14("test: should list reminders")
+    n15("test: should update a reminder")
+    n16("test: should delete a reminder")
+    n17("test: should update multiRemind sent status correctly after alarm (API)")
+    n18[["describe: 鉴权 401"]]
+    n19>"hook: beforeEach"]
+    n20("test: 缺少 Authorization 头时返回 401")
+    n21("test: Token 错误时返回 401")
+    n22("test: Token 正确时放行")
+    n23[["describe: 参数校验 400"]]
+    n24("test(each)")
+    n25[["describe: 提醒不存在 404"]]
+    n26("test: 更新不存在的提醒时返回 404")
+    n27("test: 删除不存在的提醒时返回 404")
+    n28[["describe: 方法不允许 405"]]
+    n29("test(each)")
+  end
+  subgraph sg2["e2e_spec.ts 端到端测试"]
+    direction TB
+    n9["waitForApiReady"]
+    n30[/"e2e_spec.ts 入口"/]
+    n31("test: 用户可以添加、编辑、删除提醒，并可刷新列表")
+    n32("test: 多次提醒配置（区间均分）端到端流程")
+    n33("test: 多次提醒配置（指定天数）端到端流程")
+  end
+  subgraph sg3["Durable Object 存储"]
+    direction TB
+    n34(["DO Storage.put"])
+  end
+  subgraph sg4["Playwright 操作"]
+    direction TB
+    n36(["UI 打开 http://localhost:5173/"])
+    n37(["UI click #35;btn-subscribe"])
+    n38(["UI fill #35;remind-at"])
+    n39(["UI fill #35;remind-title"])
+    n40(["UI fill #35;remind-content"])
+    n41(["UI click #35;btn-submit"])
+    n42(["UI click #35;btn-refresh"])
+    n43(["UI click [button #quot;修改#quot;]"])
+    n44(["UI click [button #quot;删除#quot;]"])
+    n45(["UI check [radio #quot;区间均分#quot;]"])
+    n46(["UI fill #35;interval-start-at"])
+    n47(["UI fill #35;interval-count"])
+    n48(["UI click #35;btn-preview-multi"])
+    n49(["UI check [radio #quot;指定天数#quot;]"])
+    n50(["UI fill #35;fixed-days"])
+  end
+  subgraph sg5["外部服务 / 运行时"]
+    direction TB
+    n35(["fetch"])
+  end
+  n52 --> n51
+  n53 --> n35
+  n53 --> n34
+  n10 -.-> n11
+  n11 --> n51
+  n7 --> n52
+  n10 -.-> n12
+  n12 -.-> n13
+  n13 --> n7
+  n12 -.-> n14
+  n14 --> n7
+  n14 --> n52
+  n12 -.-> n15
+  n15 --> n7
+  n15 --> n52
+  n12 -.-> n16
+  n16 --> n7
+  n16 --> n52
+  n12 -.-> n17
+  n17 --> n52
+  n17 --> n53
+  n17 --> n34
+  n10 -.-> n18
+  n18 -.-> n19
+  n18 -.-> n20
+  n20 --> n52
+  n20 --> n8
+  n18 -.-> n21
+  n21 --> n8
+  n21 --> n52
+  n18 -.-> n22
+  n22 --> n8
+  n22 --> n52
+  n10 -.-> n23
+  n23 -.-> n24
+  n24 --> n52
+  n24 --> n8
+  n10 -.-> n25
+  n25 -.-> n26
+  n26 --> n8
+  n26 --> n52
+  n25 -.-> n27
+  n27 --> n52
+  n27 --> n8
+  n10 -.-> n28
+  n28 -.-> n29
+  n29 --> n52
+  n29 --> n8
+  n9 --> n35
+  n30 -.-> n31
+  n31 --> n9
+  n31 --> n36
+  n31 --> n37
+  n31 --> n38
+  n31 --> n39
+  n31 --> n40
+  n31 --> n41
+  n31 --> n42
+  n31 --> n43
+  n31 --> n44
+  n30 -.-> n32
+  n32 --> n9
+  n32 --> n36
+  n32 --> n38
+  n32 --> n39
+  n32 --> n40
+  n32 --> n45
+  n32 --> n46
+  n32 --> n47
+  n32 --> n48
+  n32 --> n41
+  n32 --> n43
+  n32 --> n44
+  n30 -.-> n33
+  n33 --> n9
+  n33 --> n36
+  n33 --> n38
+  n33 --> n39
+  n33 --> n40
+  n33 --> n49
+  n33 --> n50
+  n33 --> n48
+  n33 --> n41
+  n33 --> n43
+  n33 --> n44
+  classDef testC fill:#dcfce7,stroke:#15803d,color:#111
+  class n13,n14,n15,n16,n17,n20,n21,n22,n24,n26,n27,n29,n31,n32,n33 testC
+  classDef extC fill:#e0e7ff,stroke:#4338ca,color:#111
+  class n34,n35,n36,n37,n38,n39,n40,n41,n42,n43,n44,n45,n46,n47,n48,n49,n50 extC
+  classDef moduleC fill:#fecdd3,stroke:#be123c,color:#111
+  class n10,n30 moduleC
+  classDef suiteC fill:#d1fae5,stroke:#047857,color:#111
+  class n12,n18,n23,n25,n28 suiteC
+  classDef hookC fill:#ede9fe,stroke:#6d28d9,color:#111
+  class n11,n19 hookC
+  %% 图例：实线 = 直接调用；虚线 = 注册回调/UI 操作；粗线 = HTTP 请求

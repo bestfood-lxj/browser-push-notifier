@@ -1,0 +1,77 @@
+%% 02 后端调用流：index.ts（Worker 入口 → Durable Object → 存储/推送）
+flowchart TD
+  subgraph sg0["index.ts 后端 Worker + Durable Object"]
+    direction TB
+    n0["jsonResponse"]
+    n1["isAuthorized"]
+    n2["worker.fetch"]
+    n3["ReminderDO.fetch"]
+    n4["ReminderDO.getAllReminders"]
+    n5["ReminderDO.getNextDueTime"]
+    n6["ReminderDO.rescheduleAlarm"]
+    n7["ReminderDO.purgeExpiredSubscription"]
+    n8["ReminderDO.handleList"]
+    n9["ReminderDO.handleGetNextAlarm"]
+    n10["ReminderDO.handleCreate"]
+    n11["ReminderDO.handleUpdate"]
+    n12["ReminderDO.handleDelete"]
+    n13["ReminderDO.alarm"]
+  end
+  subgraph sg1["Durable Object 存储"]
+    direction TB
+    n14(["DO Storage.list"])
+    n15(["DO Storage.deleteAlarm"])
+    n16(["DO Storage.setAlarm"])
+    n17(["DO Storage.put"])
+    n18(["DO Storage.delete"])
+    n19(["DO Storage.getAlarm"])
+    n21(["DO Storage.get"])
+  end
+  subgraph sg2["外部服务 / 运行时"]
+    direction TB
+    n20(["crypto.randomUUID"])
+    n22(["web-push buildPushPayload"])
+    n23(["fetch"])
+  end
+  n2 --> n1
+  n2 --> n0
+  n2 --> n3
+  n3 --> n9
+  n3 --> n8
+  n3 --> n10
+  n3 --> n11
+  n3 --> n12
+  n3 --> n0
+  n4 --> n14
+  n6 --> n4
+  n6 --> n5
+  n6 --> n15
+  n6 --> n16
+  n7 --> n4
+  n7 --> n17
+  n7 --> n18
+  n8 --> n4
+  n8 --> n0
+  n9 --> n19
+  n9 --> n0
+  n10 --> n0
+  n10 --> n20
+  n10 --> n17
+  n10 --> n6
+  n11 --> n21
+  n11 --> n0
+  n11 --> n17
+  n11 --> n6
+  n12 --> n21
+  n12 --> n0
+  n12 --> n18
+  n12 --> n6
+  n13 --> n4
+  n13 --> n22
+  n13 --> n23
+  n13 --> n7
+  n13 --> n17
+  n13 --> n6
+  classDef extC fill:#e0e7ff,stroke:#4338ca,color:#111
+  class n14,n15,n16,n17,n18,n19,n20,n21,n22,n23 extC
+  %% 图例：实线 = 直接调用；虚线 = 注册回调/UI 操作；粗线 = HTTP 请求
